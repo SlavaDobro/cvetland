@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Heart, LayoutGrid, Menu, Phone, Search, X } from 'lucide-react'
-import { BloomMark, InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
+import { InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
+import { BrandMark } from './BrandMark'
 import { MenuGlyph, type MenuKind } from './Glyphs'
 import { categories, contacts, discount, products, recipients } from '../data/catalog'
 import { useI18n } from '../i18n'
@@ -16,13 +17,13 @@ const ease = [0.22, 1, 0.36, 1] as const
 /*  Логотип (используется и в подвале)                                 */
 /* ------------------------------------------------------------------ */
 
-export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
+export function Logo({ light = false, compact = false, pulse }: { light?: boolean; compact?: boolean; pulse?: number }) {
   const { t } = useI18n()
   return (
-    <Link to="/" className="group flex items-center gap-2.5" aria-label={t.common.toHome}>
-      <BloomMark className={cn('size-8 shrink-0 transition-transform duration-700 group-hover:rotate-[135deg]', light ? 'text-blush' : 'text-wine')} />
+    <Link to="/" className="group flex items-center gap-1.5 min-[400px]:gap-2.5" aria-label={t.common.toHome}>
+      <BrandMark light={light} pulse={pulse} className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[26px] min-[400px]:h-[30px]' : 'h-[26px] min-[400px]:h-[34px] sm:h-[38px]')} />
       <span className="leading-none">
-        <span className={cn('block font-display font-semibold italic tracking-tight', compact ? 'text-[23px]' : 'text-[24px] sm:text-[27px]', light ? 'text-paper' : 'text-ink')}>{t.common.brand}</span>
+        <span className={cn('block font-display font-semibold italic tracking-tight', compact ? 'text-[20px] min-[400px]:text-[23px]' : 'text-[20px] min-[400px]:text-[24px] sm:text-[27px]', light ? 'text-paper' : 'text-ink')}>{t.common.brand}</span>
         {!compact && (
           <span className={cn('mt-0.5 block whitespace-nowrap max-[400px]:hidden text-[8.5px] font-semibold uppercase tracking-[0.2em] sm:text-[9.5px]', light ? 'text-paper/60' : 'text-ink-soft')}>
             {t.common.tagline}
@@ -234,7 +235,7 @@ export function Header() {
 
               {/* центр — логотип */}
               <div className="flex min-w-0 justify-start px-1 lg:justify-center lg:px-2">
-                <Logo compact={scrolled} />
+                <Logo compact={scrolled} pulse={count} />
               </div>
 
               {/* справа */}
