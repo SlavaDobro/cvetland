@@ -1,0 +1,40 @@
+import { StrictMode, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import './index.css'
+import { CartProvider } from './lib/cart'
+import { Header } from './components/Header'
+import { Footer } from './components/Footer'
+import { CartDrawer, Toast } from './components/CartDrawer'
+import Home from './pages/Home'
+import ProductPage from './pages/Product'
+
+function ScrollTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.querySelector(hash)?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
+      <CartProvider>
+        <ScrollTop />
+        <Header />
+        <main>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </main>
+        <Footer />
+        <CartDrawer />
+        <Toast />
+      </CartProvider>
+    </BrowserRouter>
+  </StrictMode>,
+)

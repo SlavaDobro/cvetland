@@ -1,0 +1,451 @@
+{
+ "products": [
+  {
+   "id": "buket-iz-9-roz-s-evkaliptom-mame",
+   "title": "Комбо» Маме»",
+   "price": 33900,
+   "oldPrice": 39900,
+   "image": "img/p/buket-iz-9-roz-s-evkaliptom-mame.jpg",
+   "category": "combo",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-iz-9-roz-s-evkaliptom-mame/"
+  },
+  {
+   "id": "51-roza-miks",
+   "title": "51 роза микс",
+   "price": 53500,
+   "oldPrice": 63900,
+   "image": "img/p/51-roza-miks.jpg",
+   "category": "rose",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/51-roza-miks/"
+  },
+  {
+   "id": "buket-iz-17-rozovyh-roz-4",
+   "title": "Букет из 17 розовых роз",
+   "price": 18900,
+   "oldPrice": 22500,
+   "image": "img/p/buket-iz-17-rozovyh-roz-4.jpg",
+   "category": "rose",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-iz-17-rozovyh-roz-4/"
+  },
+  {
+   "id": "buket-s-merci",
+   "title": "Комбо гортензии с клубникой в шоколаде",
+   "price": 35900,
+   "oldPrice": null,
+   "image": "img/p/buket-s-merci.jpg",
+   "category": "combo",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-s-merci/"
+  },
+  {
+   "id": "klubnika-v-shokolade-n8",
+   "title": "Клубника в шоколаде №8",
+   "price": 23900,
+   "oldPrice": null,
+   "image": "img/p/klubnika-v-shokolade-n8.jpg",
+   "category": "strawberry",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/klubnika-v-shokolade-n8/"
+  },
+  {
+   "id": "dofamin",
+   "title": "ДОФАМИНОВЫЙ БУКЕТ",
+   "price": 36900,
+   "oldPrice": 39500,
+   "image": "img/p/dofamin.jpg",
+   "category": "bouquet",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/dofamin/"
+  },
+  {
+   "id": "sulu",
+   "title": "СУЛУ",
+   "price": 29900,
+   "oldPrice": 39500,
+   "image": "img/p/sulu.jpg",
+   "category": "bouquet",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/sulu/"
+  },
+  {
+   "id": "klubnika-v-shokolade-n6",
+   "title": "Клубника в шоколаде №6",
+   "price": 26900,
+   "oldPrice": 33900,
+   "image": "img/p/klubnika-v-shokolade-n6.jpg",
+   "category": "strawberry",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/klubnika-v-shokolade-n6/"
+  },
+  {
+   "id": "buket-iz-15-krasnyh-roz-2",
+   "title": "Букет из 15 красных роз",
+   "price": 17900,
+   "oldPrice": 27500,
+   "image": "img/p/buket-iz-15-krasnyh-roz-2.jpg",
+   "category": "rose",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-iz-15-krasnyh-roz-2/"
+  },
+  {
+   "id": "buket-iz-5-aromatnyh-pion",
+   "title": "Букет из 5 ароматных пион",
+   "price": 29900,
+   "oldPrice": 49000,
+   "image": "img/p/buket-iz-5-aromatnyh-pion.jpg",
+   "category": "peony",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-iz-5-aromatnyh-pion/"
+  },
+  {
+   "id": "elita",
+   "title": "Букет Элита",
+   "price": 59900,
+   "oldPrice": 89900,
+   "image": "img/p/elita.jpg",
+   "category": "bouquet",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/elita/"
+  },
+  {
+   "id": "korzina-viver-4",
+   "title": "Корзина Viver 4",
+   "price": 49900,
+   "oldPrice": 58900,
+   "image": "img/p/korzina-viver-4.jpeg",
+   "category": "basket",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/korzina-viver-4/"
+  },
+  {
+   "id": "kombo-czvety-i-bento-9",
+   "title": "Комбо «Люблю»",
+   "price": 33500,
+   "oldPrice": null,
+   "image": "img/p/kombo-czvety-i-bento-9.jpg",
+   "category": "combo",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/kombo-czvety-i-bento-9/"
+  },
+  {
+   "id": "3-gortenzii",
+   "title": "Букет из гортензий и кустовых роз",
+   "price": 75500,
+   "oldPrice": null,
+   "image": "img/p/3-gortenzii.jpg",
+   "category": "rose",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/3-gortenzii/"
+  },
+  {
+   "id": "prosti-2",
+   "title": "25 роз",
+   "price": 29900,
+   "oldPrice": null,
+   "image": "img/p/prosti-2.jpg",
+   "category": "rose",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/prosti-2/"
+  },
+  {
+   "id": "101roza",
+   "title": "101 роза",
+   "price": 99900,
+   "oldPrice": null,
+   "image": "img/p/101roza.jpg",
+   "category": "rose",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/101roza/"
+  },
+  {
+   "id": "sbornyj-buket-iz-pion-i-gortenzij",
+   "title": "Сборный букет из пион и гортензий",
+   "price": 49900,
+   "oldPrice": 83900,
+   "image": "img/p/sbornyj-buket-iz-pion-i-gortenzij.jpg",
+   "category": "peony",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/sbornyj-buket-iz-pion-i-gortenzij/"
+  },
+  {
+   "id": "buket-iz-37-krasnoj-rozy",
+   "title": "Букет из 37 красных роз",
+   "price": 46500,
+   "oldPrice": null,
+   "image": "img/p/buket-iz-37-krasnoj-rozy.jpg",
+   "category": "rose",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-iz-37-krasnoj-rozy/"
+  },
+  {
+   "id": "kombo-n34",
+   "title": "Комбо №34",
+   "price": 159900,
+   "oldPrice": 195500,
+   "image": "img/p/kombo-n34.jpg",
+   "category": "combo",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/kombo-n34/"
+  },
+  {
+   "id": "buket-s-ferrero-rocher-nezhnost",
+   "title": "Комбо «Облачко» с Raffaello",
+   "price": 27900,
+   "oldPrice": null,
+   "image": "img/p/buket-s-ferrero-rocher-nezhnost.jpg",
+   "category": "combo",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-s-ferrero-rocher-nezhnost/"
+  },
+  {
+   "id": "buket-9-pion",
+   "title": "Букет из 9 пион с зеленью",
+   "price": 57900,
+   "oldPrice": 69500,
+   "image": "img/p/buket-9-pion.jpg",
+   "category": "peony",
+   "hit": true,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-9-pion/"
+  },
+  {
+   "id": "kombo-czvety-i-klubnika-v-shokolade-2",
+   "title": "Комбо «Цветы и клубника в шоколаде» #2",
+   "price": 49900,
+   "oldPrice": null,
+   "image": "img/p/kombo-czvety-i-klubnika-v-shokolade-2.jpg",
+   "category": "combo",
+   "hit": false,
+   "isNew": true,
+   "source": "https://cvetland.kz/astana/product/kombo-czvety-i-klubnika-v-shokolade-2/"
+  },
+  {
+   "id": "kombo-czvety-i-bento-11",
+   "title": "Букет из роз с эвкалиптом + Raffaello",
+   "price": 18900,
+   "oldPrice": 19900,
+   "image": "img/p/kombo-czvety-i-bento-11.jpg",
+   "category": "rose",
+   "hit": false,
+   "isNew": true,
+   "source": "https://cvetland.kz/astana/product/kombo-czvety-i-bento-11/"
+  },
+  {
+   "id": "7-pion",
+   "title": "7 пион",
+   "price": 43900,
+   "oldPrice": 48900,
+   "image": "img/p/7-pion.webp",
+   "category": "peony",
+   "hit": false,
+   "isNew": true,
+   "source": "https://cvetland.kz/astana/product/7-pion/"
+  },
+  {
+   "id": "sbornyj-buket-iz-roz-i-podsolnuh",
+   "title": "Клубника LOVE",
+   "price": 24900,
+   "oldPrice": 27900,
+   "image": "img/p/sbornyj-buket-iz-roz-i-podsolnuh.jpg",
+   "category": "strawberry",
+   "hit": false,
+   "isNew": true,
+   "source": "https://cvetland.kz/astana/product/sbornyj-buket-iz-roz-i-podsolnuh/"
+  },
+  {
+   "id": "korobka_iz_51roz",
+   "title": "Коробка из 101 розы (Буква на выбор)",
+   "price": 119900,
+   "oldPrice": null,
+   "image": "img/p/korobka_iz_51roz.jpg",
+   "category": "rose",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/korobka_iz_51roz/"
+  },
+  {
+   "id": "banansklubnikoy",
+   "title": "Клубника с бананом и малиной в шоколаде",
+   "price": 24900,
+   "oldPrice": null,
+   "image": "img/p/banansklubnikoy.jpg",
+   "category": "strawberry",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/banansklubnikoy/"
+  },
+  {
+   "id": "buket_severnoye_siyaniye",
+   "title": "Букет «Северное Сияние»",
+   "price": 49900,
+   "oldPrice": 70900,
+   "image": "img/p/buket_severnoye_siyaniye.jpg",
+   "category": "bouquet",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket_severnoye_siyaniye/"
+  },
+  {
+   "id": "klubnika-v-shokolade-n66",
+   "title": "Клубника в шоколаде №66",
+   "price": 25900,
+   "oldPrice": 28500,
+   "image": "img/p/klubnika-v-shokolade-n66.jpg",
+   "category": "strawberry",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/klubnika-v-shokolade-n66/"
+  },
+  {
+   "id": "klubnika-v-shokolade-n25",
+   "title": "Клубника в шоколаде №25",
+   "price": 21500,
+   "oldPrice": 23900,
+   "image": "img/p/klubnika-v-shokolade-n25.jpg",
+   "category": "strawberry",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/klubnika-v-shokolade-n25/"
+  },
+  {
+   "id": "klubnikaradost",
+   "title": "Корзина «Радость»",
+   "price": 79900,
+   "oldPrice": null,
+   "image": "img/p/klubnikaradost.jpg",
+   "category": "basket",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/klubnikaradost/"
+  },
+  {
+   "id": "klubnika-v-shokolade-37",
+   "title": "клубника в шоколаде 37",
+   "price": 16500,
+   "oldPrice": 19500,
+   "image": "img/p/klubnika-v-shokolade-37.jpg",
+   "category": "strawberry",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/klubnika-v-shokolade-37/"
+  },
+  {
+   "id": "klubnika-v-shokolade-n18-2",
+   "title": "Клубника в шоколаде №18",
+   "price": 31900,
+   "oldPrice": 39900,
+   "image": "img/p/klubnika-v-shokolade-n18-2.jpg",
+   "category": "strawberry",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/klubnika-v-shokolade-n18-2/"
+  },
+  {
+   "id": "buket-cheap-18",
+   "title": "Букет Cheap 18",
+   "price": 26900,
+   "oldPrice": null,
+   "image": "img/p/buket-cheap-18.jpeg",
+   "category": "bouquet",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/buket-cheap-18/"
+  },
+  {
+   "id": "korzina-viver-5",
+   "title": "Корзина Viver 5",
+   "price": 49900,
+   "oldPrice": null,
+   "image": "img/p/korzina-viver-5.jpg",
+   "category": "basket",
+   "hit": false,
+   "isNew": false,
+   "source": "https://cvetland.kz/astana/product/korzina-viver-5/"
+  }
+ ],
+ "categories": [
+  {
+   "id": "peony",
+   "name": "Пионы",
+   "image": "img/c/peony.jpg"
+  },
+  {
+   "id": "strawberry",
+   "name": "Клубника в шоколаде",
+   "image": "img/c/strawberry.webp"
+  },
+  {
+   "id": "combo",
+   "name": "Комбо",
+   "image": "img/c/combo.jpg"
+  },
+  {
+   "id": "rose",
+   "name": "Розы",
+   "image": "img/c/rose.png"
+  },
+  {
+   "id": "basket",
+   "name": "Корзины",
+   "image": "img/c/basket.jpg"
+  },
+  {
+   "id": "sweets",
+   "name": "Сладости",
+   "image": "img/c/sweets.jpg"
+  },
+  {
+   "id": "cake",
+   "name": "Торты",
+   "image": "img/c/cake.jpg"
+  },
+  {
+   "id": "premium",
+   "name": "Premium",
+   "image": "img/c/premium.jpg"
+  },
+  {
+   "id": "plants",
+   "name": "Растения",
+   "image": "img/c/plants.jpg"
+  },
+  {
+   "id": "art",
+   "name": "Арт-портрет",
+   "image": "img/c/art.jpeg"
+  }
+ ],
+ "reviews": [
+  "img/r/1.jpeg",
+  "img/r/2.jpeg",
+  "img/r/3.jpeg",
+  "img/r/4.jpeg",
+  "img/r/5.jpeg",
+  "img/r/6.jpeg",
+  "img/r/7.jpeg",
+  "img/r/8.jpeg"
+ ]
+}
