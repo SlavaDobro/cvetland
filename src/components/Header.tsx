@@ -4,7 +4,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Heart, LayoutGrid, Menu, Phone, Search, X } from 'lucide-react'
 import { BloomMark, InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
 import { MenuGlyph, type MenuKind } from './Glyphs'
-import { categories, categoryName, contacts, discount, products, recipients } from '../data/catalog'
+import { categories, contacts, discount, products, recipients } from '../data/catalog'
+import { useI18n } from '../i18n'
+import type { Lang } from '../i18n/dict'
 import { useCart } from '../lib/cart'
 import { cn, tenge } from '../lib/utils'
 
@@ -15,14 +17,15 @@ const ease = [0.22, 1, 0.36, 1] as const
 /* ------------------------------------------------------------------ */
 
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
+  const { t } = useI18n()
   return (
-    <Link to="/" className="group flex items-center gap-2.5" aria-label="Цветландия — на главную">
+    <Link to="/" className="group flex items-center gap-2.5" aria-label={t.common.toHome}>
       <BloomMark className={cn('size-8 shrink-0 transition-transform duration-700 group-hover:rotate-[135deg]', light ? 'text-blush' : 'text-wine')} />
       <span className="leading-none">
-        <span className={cn('block font-display font-semibold italic tracking-tight', compact ? 'text-[23px]' : 'text-[24px] sm:text-[27px]', light ? 'text-paper' : 'text-ink')}>Цветландия</span>
+        <span className={cn('block font-display font-semibold italic tracking-tight', compact ? 'text-[23px]' : 'text-[24px] sm:text-[27px]', light ? 'text-paper' : 'text-ink')}>{t.common.brand}</span>
         {!compact && (
           <span className={cn('mt-0.5 block whitespace-nowrap max-[400px]:hidden text-[8.5px] font-semibold uppercase tracking-[0.2em] sm:text-[9.5px]', light ? 'text-paper/60' : 'text-ink-soft')}>
-            цветы · Астана · 24/7
+            {t.common.tagline}
           </span>
         )}
       </span>
@@ -31,42 +34,76 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
 }
 
 /* ------------------------------------------------------------------ */
+/*  Переключатель языка RU / KZ                                        */
+/* ------------------------------------------------------------------ */
+
+const LANGS: { id: Lang; label: string; full: string }[] = [
+  { id: 'ru', label: 'RU', full: 'Русский' },
+  { id: 'kk', label: 'KZ', full: 'Қазақша' },
+]
+
+export function LangSwitch({ id, className }: { id: string; className?: string }) {
+  const { lang, setLang, t } = useI18n()
+  return (
+    <div role="radiogroup" aria-label={t.common.language} className={cn('relative flex rounded-full bg-paper/10 p-0.5 ring-1 ring-paper/20', className)}>
+      {LANGS.map((l) => {
+        const on = lang === l.id
+        return (
+          <button
+            key={l.id}
+            role="radio"
+            aria-checked={on}
+            title={l.full}
+            onClick={() => setLang(l.id)}
+            className={cn('relative z-10 rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wider transition-colors', on ? 'text-wine-deep' : 'text-paper/70 hover:text-paper')}
+          >
+            {on && <motion.span layoutId={`lang-pill-${id}`} transition={{ type: 'spring', stiffness: 500, damping: 34 }} className="absolute inset-0 -z-10 rounded-full bg-paper" />}
+            {l.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /*  Верхняя полоса: преимущества + связь                               */
 /* ------------------------------------------------------------------ */
 
-const OFFERS = ['Фото букета — до отправки', 'Открытка в подарок к каждому заказу', 'Доставка по Астане от 90 минут', 'Оплата Kaspi, картой и в 1 клик']
-
 function TopBar() {
+  const { t, lang } = useI18n()
+  const OFFERS = t.top.offers
   const [i, setI] = useState(0)
   useEffect(() => {
-    const t = setInterval(() => setI((x) => (x + 1) % OFFERS.length), 3800)
-    return () => clearInterval(t)
-  }, [])
+    const id = setInterval(() => setI((x) => (x + 1) % OFFERS.length), 3800)
+    return () => clearInterval(id)
+  }, [OFFERS.length])
 
   return (
     <div className="grain relative overflow-hidden bg-wine-deep text-paper">
-      <div className="container-x relative flex h-11 items-center gap-4 text-[12.5px] sm:gap-6">
-        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-          <span className="size-2 animate-pulse-dot rounded-full bg-sage" />
-          <span className="opacity-80">Доставка цветов <span className="hidden sm:inline">по Астане </span>24/7</span>
+      <div className="container-x relative flex h-11 items-center gap-3 text-[12.5px] sm:gap-6">
+        <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+          <span className="size-2 shrink-0 animate-pulse-dot rounded-full bg-sage" />
+          <span className="truncate opacity-80"><span className="sm:hidden">{t.top.deliveryShort}</span><span className="hidden sm:inline">{t.top.deliveryLong}</span></span>
         </div>
 
         <div className="relative hidden h-full min-w-0 flex-1 items-center justify-center overflow-hidden md:flex">
           <AnimatePresence mode="wait">
             <motion.span
-              key={i}
+              key={lang + i}
               initial={{ y: 16, opacity: 0, filter: 'blur(4px)' }}
               animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
               exit={{ y: -16, opacity: 0, filter: 'blur(4px)' }}
               transition={{ duration: 0.45, ease }}
               className="absolute flex items-center gap-2 whitespace-nowrap"
             >
-              <span className="text-gold">✿</span> {OFFERS[i]}
+              <span className="text-gold">✿</span> {OFFERS[i % OFFERS.length]}
             </motion.span>
           </AnimatePresence>
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-3.5">
+          <LangSwitch id="top" />
           <a href={contacts.phoneHref} className="hidden items-center gap-1.5 font-medium hover:opacity-70 lg:flex">
             <Phone className="size-3.5" /> {contacts.phone}
           </a>
@@ -114,17 +151,13 @@ function VaseIcon({ count }: { count: number }) {
 /*  Шапка                                                              */
 /* ------------------------------------------------------------------ */
 
-const quick = [
-  ['Розы', '/#catalog'],
-  ['Пионы', '/#catalog'],
-  ['Клубника', '/#catalog'],
-  ['Комбо', '/#combo'],
-] as const
+const QUICK_HREFS = ['/#catalog', '/#catalog', '/#catalog', '/#combo']
 
 type Panel = 'catalog' | 'search' | null
 
 export function Header() {
   const { count, setOpen, favs } = useCart()
+  const { t } = useI18n()
   const location = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -176,7 +209,7 @@ export function Header() {
             >
               {/* слева */}
               <div className="flex items-center gap-1">
-                <button onClick={() => setMenu(true)} className="grid size-11 place-items-center rounded-full hover:bg-sand xl:hidden" aria-label="Меню">
+                <button onClick={() => setMenu(true)} className="grid size-11 place-items-center rounded-full hover:bg-sand xl:hidden" aria-label={t.header.menu}>
                   <Menu className="size-[22px]" />
                 </button>
                 <div onMouseEnter={hoverOpen} onMouseLeave={hoverClose} className="hidden lg:block">
@@ -186,12 +219,12 @@ export function Header() {
                     className={cn('flex h-11 items-center gap-2 rounded-full pl-3.5 pr-4 text-[14.5px] font-semibold transition', panel === 'catalog' ? 'bg-ink text-paper' : 'bg-sand/70 hover:bg-sand')}
                   >
                     <motion.span animate={{ rotate: panel === 'catalog' ? 45 : 0 }} transition={{ duration: 0.4, ease }}><LayoutGrid className="size-4" /></motion.span>
-                    Каталог
+                    {t.header.catalog}
                   </button>
                 </div>
                 <nav className="ml-1 hidden items-center xl:flex">
-                  {quick.map(([label, href]) => (
-                    <Link key={label} to={href} className="group relative whitespace-nowrap px-3 py-2 text-[14.5px] font-medium text-ink/75 transition-colors hover:text-ink">
+                  {t.header.quick.map((label, qi) => (
+                    <Link key={label} to={QUICK_HREFS[qi]} className="group relative whitespace-nowrap px-3 py-2 text-[14.5px] font-medium text-ink/75 transition-colors hover:text-ink">
                       {label}
                       <span className="absolute inset-x-3 bottom-1 h-px origin-left scale-x-0 bg-rose transition-transform duration-300 group-hover:scale-x-100" />
                     </Link>
@@ -210,23 +243,23 @@ export function Header() {
                   onClick={() => setPanel(panel === 'search' ? null : 'search')}
                   className="hidden h-11 items-center gap-2 rounded-full pl-3.5 pr-2 text-sm text-ink-soft ring-1 ring-ink/10 transition hover:ring-ink/30 xl:flex"
                 >
-                  <Search className="size-4" /> Найти букет
+                  <Search className="size-4" /> {t.header.findBouquet}
                   <kbd className="rounded-full bg-sand px-2 py-0.5 font-sans text-[11px] font-semibold text-ink/60">/</kbd>
                 </button>
-                <button onClick={() => setPanel(panel === 'search' ? null : 'search')} className="grid size-11 place-items-center rounded-full hover:bg-sand xl:hidden" aria-label="Поиск">
+                <button onClick={() => setPanel(panel === 'search' ? null : 'search')} className="grid size-11 place-items-center rounded-full hover:bg-sand xl:hidden" aria-label={t.header.search}>
                   <Search className="size-[19px]" />
                 </button>
-                <button className="relative hidden size-11 place-items-center rounded-full hover:bg-sand sm:grid" aria-label="Избранное">
+                <button className="relative hidden size-11 place-items-center rounded-full hover:bg-sand sm:grid" aria-label={t.header.favorites}>
                   <Heart className={cn('size-[19px]', favs.size > 0 && 'fill-rose text-rose')} />
                   {favs.size > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-ink px-1 text-[9.5px] font-bold leading-4 text-paper">{favs.size}</span>}
                 </button>
                 <button
                   onClick={() => setOpen(true)}
                   className="group relative flex h-11 items-center gap-2 rounded-full bg-wine pl-3 pr-3.5 text-sm font-semibold text-paper transition hover:bg-wine-deep sm:pr-4"
-                  aria-label={`Корзина, товаров: ${count}`}
+                  aria-label={t.header.cartAria(count)}
                 >
                   <VaseIcon count={count} />
-                  <span className="hidden sm:inline">{count ? 'Ваш букет' : 'Корзина'}</span>
+                  <span className="hidden sm:inline">{count ? t.header.yourBouquet : t.header.cart}</span>
                   <AnimatePresence>
                     {count > 0 && (
                       <motion.span key={count} initial={{ scale: 0.3, y: -6 }} animate={{ scale: 1, y: 0 }} className="grid min-w-5 place-items-center rounded-full bg-paper px-1.5 text-[11px] font-bold leading-5 text-wine">
@@ -281,11 +314,12 @@ export function Header() {
 /* ------------------------------------------------------------------ */
 
 function CatalogPanel({ onPick }: { onPick: () => void }) {
+  const { t, title } = useI18n()
   const star = useMemo(() => [...products].sort((a, b) => discount(b) - discount(a))[0], [])
   return (
     <div className="grid max-h-[calc(100vh-140px)] gap-6 overflow-y-auto rounded-[32px] bg-paper p-5 shadow-[0_40px_80px_-30px_rgb(46_11_20/0.5)] ring-1 ring-ink/5 sm:p-7 lg:grid-cols-[1fr_260px_260px]">
       <div>
-        <p className="eyebrow">Витрина</p>
+        <p className="eyebrow">{t.header.showcase}</p>
         <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5">
           {categories.map((c, i) => (
             <motion.div key={c.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 * i, duration: 0.4, ease }}>
@@ -293,7 +327,7 @@ function CatalogPanel({ onPick }: { onPick: () => void }) {
                 <span className="block aspect-[4/5] overflow-hidden rounded-t-full rounded-b-2xl bg-cream">
                   <img src={c.image} alt="" className="size-full object-cover transition duration-500 group-hover:scale-110" />
                 </span>
-                <span className="mt-2 block text-center text-[13px] font-medium group-hover:text-wine">{c.name}</span>
+                <span className="mt-2 block text-center text-[13px] font-medium group-hover:text-wine">{t.categories[c.id]}</span>
               </Link>
             </motion.div>
           ))}
@@ -301,20 +335,20 @@ function CatalogPanel({ onPick }: { onPick: () => void }) {
       </div>
 
       <div className="border-ink/10 lg:border-l lg:pl-6">
-        <p className="eyebrow">По поводу</p>
+        <p className="eyebrow">{t.header.byOccasion}</p>
         <ul className="mt-3">
           {recipients.map((r) => (
             <li key={r.id}>
               <Link to="/#finder" onClick={onPick} className="group flex items-center justify-between border-b border-ink/10 py-2.5 font-display text-[22px] italic">
-                {r.label}
+                {t.recipients[r.id]}
                 <ArrowRight className="size-4 -translate-x-2 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
               </Link>
             </li>
           ))}
-          {['День рождения', 'Извинение', 'Просто так'].map((t) => (
-            <li key={t}>
+          {t.header.occasions.map((o) => (
+            <li key={o}>
               <Link to="/#finder" onClick={onPick} className="group flex items-center justify-between border-b border-ink/10 py-2.5 font-display text-[22px] italic">
-                {t}
+                {o}
                 <ArrowRight className="size-4 -translate-x-2 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
               </Link>
             </li>
@@ -326,10 +360,10 @@ function CatalogPanel({ onPick }: { onPick: () => void }) {
         <Link to={`/product/${star.id}`} onClick={onPick} className="group relative hidden overflow-hidden rounded-[24px] bg-sand lg:block">
           <img src={star.image} alt="" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
           <span className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-          <span className="absolute left-4 top-4 rounded-full bg-rose px-3 py-1 text-xs font-bold text-paper">−{discount(star)}% · находка дня</span>
+          <span className="absolute left-4 top-4 rounded-full bg-rose px-3 py-1 text-xs font-bold text-paper">−{discount(star)}% · {t.header.findOfDay}</span>
           <span className="absolute inset-x-4 bottom-4 text-paper">
-            <span className="block text-[12px] opacity-75">{categoryName[star.category]}</span>
-            <span className="mt-0.5 block font-display text-2xl leading-tight">{star.title}</span>
+            <span className="block text-[12px] opacity-75">{t.categories[star.category]}</span>
+            <span className="mt-0.5 block font-display text-2xl leading-tight">{title(star)}</span>
             <span className="mt-2 flex items-center justify-between">
               <span className="font-bold">{tenge(star.price)} <s className="text-xs font-normal opacity-60">{tenge(star.oldPrice!)}</s></span>
               <span className="grid size-9 place-items-center rounded-full bg-paper text-ink transition group-hover:rotate-45"><ArrowUpRight className="size-4" /></span>
@@ -345,9 +379,8 @@ function CatalogPanel({ onPick }: { onPick: () => void }) {
 /*  Живой поиск                                                        */
 /* ------------------------------------------------------------------ */
 
-const hints = ['розы', 'пионы', 'клубника', 'комбо', 'корзина', '101']
-
 function SearchPanel({ onClose }: { onClose: () => void }) {
+  const { t, title } = useI18n()
   const [q, setQ] = useState('')
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => { input.current?.focus() }, [])
@@ -356,8 +389,8 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
     const s = q.trim().toLowerCase()
     if (!s) return []
     const stem = s.length > 4 ? s.slice(0, -1) : s
-    return products.filter((p) => p.title.toLowerCase().includes(stem) || categoryName[p.category].toLowerCase().includes(stem)).slice(0, 6)
-  }, [q])
+    return products.filter((p) => [p.title, title(p), t.categories[p.category]].some((x) => x.toLowerCase().includes(stem))).slice(0, 6)
+  }, [q, t, title])
 
   return (
     <div className="overflow-hidden rounded-[32px] bg-paper shadow-[0_40px_80px_-30px_rgb(46_11_20/0.5)] ring-1 ring-ink/5">
@@ -367,17 +400,17 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           ref={input}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Розы, пионы, клубника в шоколаде…"
+          placeholder={t.header.searchPlaceholder}
           className="h-16 min-w-0 flex-1 bg-transparent font-display text-2xl italic outline-none placeholder:text-ink/30 sm:text-3xl"
         />
-        <button onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-sand" aria-label="Закрыть поиск"><X className="size-5" /></button>
+        <button onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-sand" aria-label={t.header.searchClose}><X className="size-5" /></button>
       </div>
       <div className="max-h-[60vh] overflow-y-auto p-5 sm:p-7">
         {!q.trim() ? (
           <div>
-            <p className="eyebrow">Часто ищут</p>
+            <p className="eyebrow">{t.header.oftenSearched}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {hints.map((h) => <button key={h} onClick={() => setQ(h)} className="chip">{h}</button>)}
+              {t.header.hints.map((h) => <button key={h} onClick={() => setQ(h)} className="chip">{h}</button>)}
             </div>
           </div>
         ) : results.length ? (
@@ -387,8 +420,8 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                 <Link to={`/product/${p.id}`} onClick={onClose} className="flex items-center gap-4 rounded-2xl p-2 transition hover:bg-cream">
                   <img src={p.image} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">{p.title}</span>
-                    <span className="text-sm text-ink-soft">{categoryName[p.category]} · <b className="text-ink">{tenge(p.price)}</b></span>
+                    <span className="block truncate font-medium">{title(p)}</span>
+                    <span className="text-sm text-ink-soft">{t.categories[p.category]} · <b className="text-ink">{tenge(p.price)}</b></span>
                   </span>
                 </Link>
               </li>
@@ -396,8 +429,8 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           </ul>
         ) : (
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-ink-soft">По запросу «{q}» ничего нет — флорист соберёт такой букет на заказ.</p>
-            <a href={contacts.wa} target="_blank" rel="noreferrer" className="btn shrink-0 bg-wa py-2.5 text-white"><WhatsAppIcon /> Спросить флориста</a>
+            <p className="text-ink-soft">{t.header.notFound(q)}</p>
+            <a href={contacts.wa} target="_blank" rel="noreferrer" className="btn shrink-0 bg-wa py-2.5 text-white"><WhatsAppIcon /> {t.header.askFlorist}</a>
           </div>
         )}
       </div>
@@ -409,16 +442,17 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
 /*  Мобильное меню                                                     */
 /* ------------------------------------------------------------------ */
 
-const MENU_LINKS: [string, string, MenuKind][] = [
-  ['Хиты недели', '/#catalog', 'hits'],
-  ['Розы', '/#catalog', 'rose'],
-  ['Пионы', '/#catalog', 'peony'],
-  ['Клубника в шоколаде', '/#catalog', 'strawberry'],
-  ['Комбо', '/#combo', 'combo'],
-  ['Подбор по поводу', '/#finder', 'finder'],
+const MENU_LINKS: [string, MenuKind][] = [
+  ['/#catalog', 'hits'],
+  ['/#catalog', 'rose'],
+  ['/#catalog', 'peony'],
+  ['/#catalog', 'strawberry'],
+  ['/#combo', 'combo'],
+  ['/#finder', 'finder'],
 ]
 
 function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n()
   return (
     <AnimatePresence>
       {open && (
@@ -431,17 +465,20 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         >
           <div className="flex items-center justify-between px-5 pt-5">
             <Logo light />
-            <button onClick={onClose} className="grid size-11 place-items-center rounded-full ring-1 ring-paper/25" aria-label="Закрыть"><X className="size-5" /></button>
+            <button onClick={onClose} className="grid size-11 place-items-center rounded-full ring-1 ring-paper/25" aria-label={t.common.close}><X className="size-5" /></button>
           </div>
-          <p className="mt-6 px-5 text-sm opacity-70">Круглосуточная доставка цветов по Астане</p>
+          <div className="mt-6 flex items-center justify-between gap-3 px-5">
+            <p className="text-sm opacity-70">{t.header.mobileLead}</p>
+            <LangSwitch id="menu" className="shrink-0" />
+          </div>
           <nav className="mt-4 px-5">
-            {MENU_LINKS.map(([label, href, kind], i) => (
-              <motion.div key={label} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05, duration: 0.5, ease }}>
+            {MENU_LINKS.map(([href, kind], i) => (
+              <motion.div key={kind} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05, duration: 0.5, ease }}>
                 <Link to={href} onClick={onClose} className="group flex items-center gap-4 border-b border-paper/15 py-3 font-display text-[34px] italic leading-none">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-paper/[0.07] text-gold ring-1 ring-paper/10 transition group-active:scale-90">
                     <MenuGlyph kind={kind} delay={0.35 + i * 0.08} className="size-6" />
                   </span>
-                  {label}
+                  {t.header.mobileLinks[i]}
                 </Link>
               </motion.div>
             ))}
@@ -452,7 +489,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                 <span className="block aspect-[4/5] overflow-hidden rounded-t-full rounded-b-xl bg-paper/40">
                   <img src={c.image} alt="" className="size-full object-cover" />
                 </span>
-                <span className="mt-1.5 block truncate">{c.name}</span>
+                <span className="mt-1.5 block truncate">{t.categories[c.id]}</span>
               </Link>
             ))}
           </div>

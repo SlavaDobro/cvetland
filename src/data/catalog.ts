@@ -62,7 +62,7 @@ export const budgets = [
 ] as const
 
 /* ---------- Контент карточки (пример — уточнить у заказчика) ---------- */
-const stemCount = (title: string) => Number(title.match(/(\d+)\s*(роз|пион)/)?.[1] ?? 0)
+export const stemCount = (title: string) => Number(title.match(/(\d+)\s*(роз|пион)/)?.[1] ?? 0)
 
 export function details(p: Product) {
   const n = stemCount(p.title)

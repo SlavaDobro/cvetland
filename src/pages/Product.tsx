@@ -6,8 +6,9 @@ import {
   MapPinned, Minus, PenLine, Plus, Ruler, Scissors, ShieldCheck, Share2, Sun, Truck, ZoomIn,
 } from 'lucide-react'
 import {
-  addons, categoryName, details, discount, getProduct, products, reviewPhotos, sizes, waLink, wraps, type Product,
+  addons, details, discount, getProduct, products, reviewPhotos, sizes, stemCount, waLink, wraps, type Product,
 } from '../data/catalog'
+import { useI18n } from '../i18n'
 import { ProductCard } from '../components/ProductCard'
 import { WhatsAppIcon } from '../components/Icons'
 import { GrowthGlyph } from '../components/Glyphs'
@@ -18,16 +19,14 @@ const ease = [0.22, 1, 0.36, 1] as const
 const round100 = (n: number) => Math.round(n / 100) * 100
 
 const slots = [
-  { id: 'asap', label: 'Как можно скорее', from: -1, to: 24 },
+  { id: 'asap', label: '', from: -1, to: 24 },
   { id: '9', label: '09:00–12:00', from: 9, to: 12 },
   { id: '12', label: '12:00–15:00', from: 12, to: 15 },
   { id: '15', label: '15:00–18:00', from: 15, to: 18 },
   { id: '18', label: '18:00–21:00', from: 18, to: 21 },
   { id: '21', label: '21:00–00:00', from: 21, to: 24 },
-  { id: 'night', label: 'Ночью 00–09', from: 0, to: 9 },
+  { id: 'night', label: '', from: 0, to: 9 },
 ]
-
-const cardIdeas = ['Мама, спасибо за всё ❤️', 'С днём рождения! Пусть сбывается всё задуманное', 'Просто так. Потому что ты есть', 'Прости меня 🙏']
 
 export default function ProductPage() {
   const { id = '' } = useParams()
@@ -37,8 +36,12 @@ export default function ProductPage() {
 
 function ProductView({ p }: { p: Product }) {
   const { add, favs, toggleFav } = useCart()
+  const { t, title } = useI18n()
+  const tp = t.product
   const now = useNow()
-  const info = details(p)
+  const info = { ...details(p), ...(tp.details[p.category] ?? tp.details.bouquet) }
+  const composition = info.composition(stemCount(p.title))
+  const slotLabel = (s: (typeof slots)[number]) => (s.id === 'asap' ? tp.asap : s.id === 'night' ? tp.night : s.label)
   const d = discount(p)
 
   const [size, setSize] = useState<(typeof sizes)[number]['id']>('s')
@@ -64,7 +67,7 @@ function ProductView({ p }: { p: Product }) {
   }, [day]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const buy = () => {
-    const parts = [sz.label, wraps.find((w) => w.id === wrap)!.label]
+    const parts = [tp.sizes[sz.id], tp.wraps[wrap]]
     add(p, { price: unit, qty, note: parts.join(' · ') })
     addons.filter((a) => a.id !== 'card' && extra.has(a.id)).forEach((a) => {
       const ap = products.find((x) => x.title === a.title)
@@ -72,7 +75,7 @@ function ProductView({ p }: { p: Product }) {
     })
   }
 
-  const waText = `Здравствуйте! Хочу заказать: ${p.title} (${sz.label}) — ${tenge(total)}`
+  const waText = `${t.common.greet}: ${title(p)} (${tp.sizes[sz.id]}) — ${tenge(total)}`
   const related = useMemo(() => products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4), [p])
   const sweets = useMemo(() => products.filter((x) => x.category === 'strawberry' && x.id !== p.id).slice(0, 4), [p])
 
@@ -81,11 +84,11 @@ function ProductView({ p }: { p: Product }) {
       <div className="container-x pb-24 pt-4 lg:pt-6">
         {/* хлебные крошки */}
         <nav className="no-scrollbar flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[13px] text-ink-soft">
-          <Link to="/" className="hover:text-ink">Главная</Link>
+          <Link to="/" className="hover:text-ink">{tp.home}</Link>
           <ChevronRight className="size-3.5 shrink-0" />
-          <Link to="/#catalog" className="hover:text-ink">{categoryName[p.category]}</Link>
+          <Link to="/#catalog" className="hover:text-ink">{t.categories[p.category]}</Link>
           <ChevronRight className="size-3.5 shrink-0" />
-          <span className="text-ink">{p.title}</span>
+          <span className="text-ink">{title(p)}</span>
         </nav>
 
         <div className="mt-5 grid grid-cols-1 gap-10 lg:mt-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
@@ -99,18 +102,18 @@ function ProductView({ p }: { p: Product }) {
           {/* ===== ИНФО ===== */}
           <div className="min-w-0 lg:col-span-5">
             <div className="flex flex-wrap items-center gap-2">
-              {p.hit && <span className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">Хит продаж</span>}
-              {p.isNew && <span className="rounded-full bg-sage px-3 py-1 text-xs font-semibold text-paper">Новинка</span>}
+              {p.hit && <span className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">{tp.hitSales}</span>}
+              {p.isNew && <span className="rounded-full bg-sage px-3 py-1 text-xs font-semibold text-paper">{t.common.isNew}</span>}
               {d > 0 && <span className="rounded-full bg-rose px-3 py-1 text-xs font-bold text-paper">−{d}%</span>}
               <span className="ml-auto flex gap-1">
-                <button onClick={() => toggleFav(p.id)} className="grid size-10 place-items-center rounded-full hover:bg-sand" aria-label="В избранное">
+                <button onClick={() => toggleFav(p.id)} className="grid size-10 place-items-center rounded-full hover:bg-sand" aria-label={t.common.fav}>
                   <Heart className={cn('size-5', favs.has(p.id) && 'fill-rose text-rose')} />
                 </button>
-                <button className="grid size-10 place-items-center rounded-full hover:bg-sand" aria-label="Поделиться"><Share2 className="size-5" /></button>
+                <button className="grid size-10 place-items-center rounded-full hover:bg-sand" aria-label={tp.share}><Share2 className="size-5" /></button>
               </span>
             </div>
 
-            <h1 className="h-display mt-3 text-[44px] sm:text-[56px]">{p.title}</h1>
+            <h1 className="h-display mt-3 text-[44px] sm:text-[56px]">{title(p)}</h1>
             <p className="mt-4 text-[16px] leading-relaxed text-ink-soft">{info.lead}</p>
 
             {/* цена */}
@@ -119,34 +122,34 @@ function ProductView({ p }: { p: Product }) {
                 {tenge(unit)}
               </motion.span>
               {unitOld && <span className="pb-1 text-lg text-ink-soft line-through">{tenge(unitOld)}</span>}
-              {unitOld && <span className="mb-1 rounded-full bg-blush px-3 py-1 text-xs font-semibold text-wine">экономия {tenge(unitOld - unit)}</span>}
+              {unitOld && <span className="mb-1 rounded-full bg-blush px-3 py-1 text-xs font-semibold text-wine">{tp.save(tenge(unitOld - unit))}</span>}
             </div>
             <p className="mt-3 flex items-center gap-2 text-sm font-medium text-sage">
-              <Truck className="size-4" /> Можем привезти сегодня к {fmtTime(eta(now))}
+              <Truck className="size-4" /> {tp.canToday(fmtTime(eta(now)))}
             </p>
 
-            <Block stage={0} title="Размер букета">
+            <Block stage={0} title={tp.blocks.size} hint={tp.grows}>
               <div className="grid grid-cols-3 gap-2">
                 {sizes.map((s) => (
                   <button key={s.id} onClick={() => setSize(s.id)} className={cn('rounded-2xl border p-3 text-left transition', size === s.id ? 'border-ink bg-ink text-paper' : 'border-ink/15 hover:border-ink/40')}>
-                    <span className="block text-[13px] font-semibold">{s.label}</span>
+                    <span className="block text-[13px] font-semibold">{tp.sizes[s.id]}</span>
                     <span className={cn('mt-0.5 block text-xs', size === s.id ? 'text-paper/70' : 'text-ink-soft')}>{tenge(round100(p.price * s.k))}</span>
                   </button>
                 ))}
               </div>
             </Block>
 
-            <Block stage={1} title="Упаковка" aside={wraps.find((w) => w.id === wrap)!.label}>
+            <Block stage={1} title={tp.blocks.wrap} hint={tp.grows} aside={tp.wraps[wrap]}>
               <div className="flex gap-3">
                 {wraps.map((w) => (
-                  <button key={w.id} onClick={() => setWrap(w.id)} aria-label={w.label} title={w.label} className={cn('grid size-12 place-items-center rounded-full ring-offset-2 ring-offset-cream transition', wrap === w.id ? 'ring-2 ring-ink' : 'ring-1 ring-ink/10 hover:ring-ink/30')}>
+                  <button key={w.id} onClick={() => setWrap(w.id)} aria-label={tp.wraps[w.id]} title={tp.wraps[w.id]} className={cn('grid size-12 place-items-center rounded-full ring-offset-2 ring-offset-cream transition', wrap === w.id ? 'ring-2 ring-ink' : 'ring-1 ring-ink/10 hover:ring-ink/30')}>
                     <span className="size-10 rounded-full" style={{ background: w.color }} />
                   </button>
                 ))}
               </div>
             </Block>
 
-            <Block stage={2} title="Добавить к подарку">
+            <Block stage={2} title={tp.blocks.addons} hint={tp.grows}>
               <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
                 {addons.map((a) => {
                   const on = extra.has(a.id)
@@ -160,8 +163,8 @@ function ProductView({ p }: { p: Product }) {
                         {a.image ? <img src={a.image} alt="" className="size-full object-cover" /> : a.id === 'card' ? <PenLine className="size-5 text-wine" /> : <Gift className="size-5 text-wine" />}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-medium">{a.title}</span>
-                        <span className="block text-xs text-ink-soft">{a.price ? `+ ${tenge(a.price)}` : 'в подарок'}</span>
+                        <span className="block truncate text-[13px] font-medium">{tp.addons[a.id]}</span>
+                        <span className="block text-xs text-ink-soft">{a.price ? `+ ${tenge(a.price)}` : tp.gift}</span>
                       </span>
                       <span className={cn('grid size-5 shrink-0 place-items-center rounded-md border transition', on ? 'border-wine bg-wine text-paper' : 'border-ink/25')}>
                         {on && <Check className="size-3.5" />}
@@ -173,20 +176,20 @@ function ProductView({ p }: { p: Product }) {
             </Block>
 
             {extra.has('card') && (
-              <Block stage={3} title="Текст открытки">
+              <Block stage={3} title={tp.blocks.card} hint={tp.grows}>
                 <Postcard note={note} setNote={setNote} />
               </Block>
             )}
 
-            <Block stage={4} title="Когда доставить">
+            <Block stage={4} title={tp.blocks.when} hint={tp.grows}>
               <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-                {nextDays(now, 6).map((x) => (
+                {nextDays(now, 6, t.meta.lang as 'ru' | 'kk', tp.today, tp.tomorrow).map((x) => (
                   <button key={x.i} onClick={() => setDay(x.i)} className={cn('w-[74px] shrink-0 rounded-2xl border py-2.5 text-center transition', day === x.i ? 'border-ink bg-ink text-paper' : 'border-ink/15 hover:border-ink/40')}>
                     <span className="block text-[12px] capitalize opacity-70">{x.top}</span>
                     <span className="block text-[15px] font-semibold">{x.bottom}</span>
                   </button>
                 ))}
-                <button className="grid w-[56px] shrink-0 place-items-center rounded-2xl border border-dashed border-ink/25" aria-label="Другая дата"><Calendar className="size-5" /></button>
+                <button className="grid w-[56px] shrink-0 place-items-center rounded-2xl border border-dashed border-ink/25" aria-label={tp.otherDate}><Calendar className="size-5" /></button>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {slots.map((s) => {
@@ -204,66 +207,65 @@ function ProductView({ p }: { p: Product }) {
                         !dis && (slot === s.id ? 'border-wine bg-wine text-paper' : 'border-ink/15 hover:border-ink/40'),
                       )}
                     >
-                      {s.label}
-                      {s.id === 'asap' && <span className={cn('text-xs', slot === s.id ? 'text-paper/75' : 'text-sage')}>≈ к {fmtTime(eta(now))}</span>}
+                      {slotLabel(s)}
+                      {s.id === 'asap' && <span className={cn('text-xs', slot === s.id ? 'text-paper/75' : 'text-sage')}>{tp.approx(fmtTime(eta(now)))}</span>}
                     </button>
                   )
                 })}
               </div>
               <div className="mt-4 space-y-1">
-                <Toggle icon={Camera} on={opts.photo} set={(v) => setOpts({ ...opts, photo: v })} title="Фото букета перед отправкой" hint="Пришлём в WhatsApp" />
-                <Toggle icon={EyeOff} on={opts.anon} set={(v) => setOpts({ ...opts, anon: v })} title="Анонимная доставка" hint="Не называем имя отправителя" />
-                <Toggle icon={MapPinned} on={opts.ask} set={(v) => setOpts({ ...opts, ask: v })} title="Узнать адрес у получателя" hint="Позвоним и согласуем сами" />
+                <Toggle icon={Camera} on={opts.photo} set={(v) => setOpts({ ...opts, photo: v })} title={tp.toggles.photo[0]} hint={tp.toggles.photo[1]} />
+                <Toggle icon={EyeOff} on={opts.anon} set={(v) => setOpts({ ...opts, anon: v })} title={tp.toggles.anon[0]} hint={tp.toggles.anon[1]} />
+                <Toggle icon={MapPinned} on={opts.ask} set={(v) => setOpts({ ...opts, ask: v })} title={tp.toggles.ask[0]} hint={tp.toggles.ask[1]} />
               </div>
             </Block>
 
             {/* итог и CTA */}
             <div className="mt-8 rounded-[28px] bg-paper p-5 ring-1 ring-ink/5 sm:p-6">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-ink-soft">Итого{extrasSum ? ' с дополнениями' : ''}</span>
+                <span className="text-sm text-ink-soft">{tp.total}{extrasSum ? tp.withExtras : ''}</span>
                 <div className="flex items-center rounded-full border border-ink/15">
-                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-9 place-items-center" aria-label="Меньше"><Minus className="size-3.5" /></button>
+                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-9 place-items-center" aria-label={t.common.less}><Minus className="size-3.5" /></button>
                   <span className="w-6 text-center text-sm font-semibold">{qty}</span>
-                  <button onClick={() => setQty((q) => q + 1)} className="grid size-9 place-items-center" aria-label="Больше"><Plus className="size-3.5" /></button>
+                  <button onClick={() => setQty((q) => q + 1)} className="grid size-9 place-items-center" aria-label={t.common.more}><Plus className="size-3.5" /></button>
                 </div>
               </div>
               <motion.p key={total} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} className="mt-1 text-3xl font-bold">{tenge(total)}</motion.p>
               <div className="mt-5 grid gap-2.5">
-                <button onClick={buy} className="btn-primary w-full py-4 text-base">Добавить в корзину</button>
+                <button onClick={buy} className="btn-primary w-full py-4 text-base">{tp.addToCart}</button>
                 <div className="grid grid-cols-2 gap-2.5">
                   <a href={waLink(waText)} target="_blank" rel="noreferrer" className="btn border border-wa/40 px-3 text-[14px] text-wa hover:bg-wa hover:text-white"><WhatsAppIcon /> WhatsApp</a>
-                  <button className="btn-ghost px-3 text-[14px]">Купить в 1 клик</button>
+                  <button className="btn-ghost px-3 text-[14px]">{tp.oneClick}</button>
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-ink-soft">
-                {['Kaspi', 'Visa', 'Mastercard', 'Apple Pay', 'Наличные'].map((m) => <span key={m} className="rounded-md border border-ink/10 px-2 py-1">{m}</span>)}
+                {['Kaspi', 'Visa', 'Mastercard', 'Apple Pay', tp.cash].map((m) => <span key={m} className="rounded-md border border-ink/10 px-2 py-1">{m}</span>)}
               </div>
             </div>
 
             <ul className="mt-6 grid gap-3 text-[13.5px] sm:grid-cols-3 sm:gap-2">
-              {[[ShieldCheck, 'Заменим букет, если не понравится на фото'], [Leaf, 'Цветы из свежей поставки'], [Gift, 'Открытка и уход — бесплатно']].map(([I, t]) => {
-                const Icon = I as typeof Leaf
-                return <li key={t as string} className="flex items-start gap-2 text-ink-soft sm:flex-col"><Icon className="size-5 shrink-0 text-wine" /> {t as string}</li>
+              {[ShieldCheck, Leaf, Gift].map((Icon, k) => {
+                return <li key={k} className="flex items-start gap-2 text-ink-soft sm:flex-col"><Icon className="size-5 shrink-0 text-wine" /> {tp.perks[k]}</li>
               })}
             </ul>
 
             <div className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
-              <Accordion title="Описание" defaultOpen>
+              <Accordion title={tp.description} defaultOpen>
                 <ul className="space-y-2">{info.bullets.map((b) => <li key={b} className="flex gap-2"><span className="text-rose">✿</span>{b}</li>)}</ul>
               </Accordion>
-              <Accordion title="Состав">
-                <ul className="grid grid-cols-2 gap-2">{info.composition.map((c) => <li key={c} className="rounded-xl bg-paper px-3 py-2">{c}</li>)}</ul>
-                <p className="mt-3 text-xs">Состав может незначительно отличаться в зависимости от сезона — без потери объёма и стиля.</p>
+              <Accordion title={tp.composition}>
+                <ul className="grid grid-cols-2 gap-2">{composition.map((c) => <li key={c} className="rounded-xl bg-paper px-3 py-2">{c}</li>)}</ul>
+                <p className="mt-3 text-xs">{tp.compositionNote}</p>
               </Accordion>
-              <Accordion title="Как продлить жизнь букету">
+              <Accordion title={tp.care}>
                 <ul className="space-y-3">
-                  <li className="flex gap-3"><Scissors className="size-4 shrink-0 text-wine" /> Подрезайте стебли под углом 2–3 см каждые 2 дня</li>
-                  <li className="flex gap-3"><Droplets className="size-4 shrink-0 text-wine" /> Меняйте воду ежедневно, добавляйте подкормку из пакетика</li>
-                  <li className="flex gap-3"><Sun className="size-4 shrink-0 text-wine" /> Держите вдали от батарей, фруктов и прямого солнца</li>
+                  <li className="flex gap-3"><Scissors className="size-4 shrink-0 text-wine" /> {tp.careTips[0]}</li>
+                  <li className="flex gap-3"><Droplets className="size-4 shrink-0 text-wine" /> {tp.careTips[1]}</li>
+                  <li className="flex gap-3"><Sun className="size-4 shrink-0 text-wine" /> {tp.careTips[2]}</li>
                 </ul>
               </Accordion>
-              <Accordion title="Доставка и оплата">
-                <p>Доставляем по Астане круглосуточно, в том числе ночью и в праздники. Курьер позвонит получателю заранее и отправит вам фото вручения. Оплата Kaspi, картой онлайн или наличными курьеру.</p>
+              <Accordion title={tp.delivery}>
+                <p>{tp.deliveryText}</p>
               </Accordion>
             </div>
           </div>
@@ -273,28 +275,28 @@ function ProductView({ p }: { p: Product }) {
       {/* Как выглядит вживую */}
       <section className="bg-paper py-20">
         <div className="container-x">
-          <p className="eyebrow">Фото с реальных доставок</p>
-          <h2 className="h-display mt-3 text-5xl">Так это выглядит <em className="text-rose">вживую</em></h2>
+          <p className="eyebrow">{tp.liveEyebrow}</p>
+          <h2 className="h-display mt-3 text-5xl">{tp.liveTitle.a}<em className="text-rose">{tp.liveTitle.em}</em></h2>
         </div>
         <div className="no-scrollbar mt-10 flex gap-4 overflow-x-auto px-4 sm:px-6 lg:px-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]">
           {reviewPhotos.map((src, i) => (
-            <img key={src} src={src} alt={`Фото доставки ${i + 1}`} loading="lazy" className="h-[300px] w-auto shrink-0 rounded-[24px] object-cover sm:h-[360px]" />
+            <img key={src} src={src} alt={`${tp.deliveryPhoto} ${i + 1}`} loading="lazy" className="h-[300px] w-auto shrink-0 rounded-[24px] object-cover sm:h-[360px]" />
           ))}
         </div>
       </section>
 
-      {sweets.length > 0 && <Row title={<>С этим часто <em className="text-rose">берут</em></>} list={sweets} />}
-      {related.length > 0 && <Row title={<>Похожие <em className="text-rose">букеты</em></>} list={related} />}
+      {sweets.length > 0 && <Row title={<>{tp.withThis.a}<em className="text-rose">{tp.withThis.em}</em></>} list={sweets} />}
+      {related.length > 0 && <Row title={<>{tp.similar.a}<em className="text-rose">{tp.similar.em}</em></>} list={related} />}
 
       {/* мобильная панель покупки */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/95 px-4 py-3 backdrop-blur-xl lg:hidden">
         <div className="flex items-center gap-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-ink-soft">{p.title}</p>
+            <p className="truncate text-xs text-ink-soft">{title(p)}</p>
             <p className="text-lg font-bold leading-tight">{tenge(total)}</p>
           </div>
           <a href={waLink(waText)} target="_blank" rel="noreferrer" className="ml-auto grid size-12 shrink-0 place-items-center rounded-full bg-wa text-white" aria-label="WhatsApp"><WhatsAppIcon className="size-5" /></a>
-          <button onClick={buy} className="btn-primary shrink-0 px-5">В корзину</button>
+          <button onClick={buy} className="btn-primary shrink-0 px-5">{t.common.addToCart}</button>
         </div>
       </div>
       <div className="h-20 lg:hidden" />
@@ -304,14 +306,15 @@ function ProductView({ p }: { p: Product }) {
 
 /* ---------- Галерея ---------- */
 function Gallery({ p, sizeCm }: { p: Product; sizeCm: number }) {
+  const { t, title } = useI18n()
   const [view, setView] = useState<'photo' | 'detail' | 'scale'>('photo')
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null)
   const box = useRef<HTMLDivElement>(null)
 
   const thumbs = [
-    { id: 'photo' as const, label: 'Фото' },
-    { id: 'detail' as const, label: 'Детали' },
-    { id: 'scale' as const, label: 'Размер' },
+    { id: 'photo' as const, label: t.product.thumbs.photo },
+    { id: 'detail' as const, label: t.product.thumbs.detail },
+    { id: 'scale' as const, label: t.product.thumbs.scale },
   ]
 
   return (
@@ -348,7 +351,7 @@ function Gallery({ p, sizeCm }: { p: Product; sizeCm: number }) {
             <motion.img
               key={view}
               src={p.image}
-              alt={p.title}
+              alt={title(p)}
               initial={{ opacity: 0, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
@@ -366,7 +369,7 @@ function Gallery({ p, sizeCm }: { p: Product; sizeCm: number }) {
         </AnimatePresence>
         {view === 'photo' && !zoom && (
           <span className="pointer-events-none absolute bottom-4 right-4 hidden items-center gap-1.5 rounded-full bg-paper/85 px-3 py-1.5 text-xs font-medium backdrop-blur md:flex">
-            <ZoomIn className="size-3.5" /> Наведите, чтобы рассмотреть
+            <ZoomIn className="size-3.5" /> {t.product.hoverZoom}
           </span>
         )}
       </div>
@@ -375,6 +378,7 @@ function Gallery({ p, sizeCm }: { p: Product; sizeCm: number }) {
 }
 
 function ScaleView({ p, cm }: { p: Product; cm: number }) {
+  const { t } = useI18n()
   const max = 180
   const pct = (cm / max) * 100
   return (
@@ -399,31 +403,32 @@ function ScaleView({ p, cm }: { p: Product; cm: number }) {
         <motion.div layout className="relative aspect-square overflow-hidden rounded-full border-4 border-paper shadow-xl" style={{ height: `${pct * 1.05}%` }}>
           <img src={p.image} alt="" className="size-full object-cover" />
         </motion.div>
-        <span className="mt-3 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">≈ {cm} см</span>
+        <span className="mt-3 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">≈ {cm} {t.product.cm}</span>
       </div>
-      <p className="absolute left-0 right-0 top-5 text-center text-sm font-medium text-ink-soft">Размер в сравнении с человеком ростом 170 см</p>
+      <p className="absolute left-0 right-0 top-5 text-center text-sm font-medium text-ink-soft">{t.product.scaleCaption}</p>
     </div>
   )
 }
 
 /* ---------- Открытка ---------- */
 function Postcard({ note, setNote }: { note: string; setNote: (v: string) => void }) {
+  const { t } = useI18n()
   return (
     <div>
       <div className="relative overflow-hidden rounded-2xl bg-[#fffaf2] p-5 shadow-[0_14px_30px_-18px_rgb(46_11_20/0.4)] ring-1 ring-ink/5">
-        <span className="absolute right-4 top-4 font-display text-sm italic text-wine/50">Цветландия</span>
+        <span className="absolute right-4 top-4 font-display text-sm italic text-wine/50">{t.common.brand}</span>
         <div className="absolute inset-x-5 top-[54px] space-y-[29px]">{[0, 1, 2].map((i) => <div key={i} className="h-px bg-wine/10" />)}</div>
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value.slice(0, 160))}
           rows={3}
-          placeholder="Напишите пару тёплых слов…"
+          placeholder={t.product.cardPlaceholder}
           className="relative mt-5 w-full resize-none bg-transparent font-hand text-[25px] leading-[30px] text-wine outline-none placeholder:text-wine/35"
         />
         <span className="absolute bottom-2 right-4 text-[11px] text-ink-soft">{note.length}/160</span>
       </div>
       <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        {cardIdeas.map((c) => (
+        {t.product.cardIdeas.map((c) => (
           <button key={c} onClick={() => setNote(c)} className="shrink-0 rounded-full bg-paper px-3 py-1.5 text-xs text-ink-soft ring-1 ring-ink/10 hover:text-ink hover:ring-ink/30">
             {c.length > 28 ? c.slice(0, 28) + '…' : c}
           </button>
@@ -434,11 +439,11 @@ function Postcard({ note, setNote }: { note: string; setNote: (v: string) => voi
 }
 
 /* ---------- мелкие части ---------- */
-function Block({ stage, title, aside, children }: { stage: 0 | 1 | 2 | 3 | 4; title: string; aside?: string; children: ReactNode }) {
+function Block({ stage, title, hint, aside, children }: { stage: 0 | 1 | 2 | 3 | 4; title: string; hint: string; aside?: string; children: ReactNode }) {
   return (
     <section className="mt-8">
       <div className="mb-3 flex items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush/70 text-wine" title="Букет растёт по мере выбора">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush/70 text-wine" title={hint} data-growth>
           <GrowthGlyph stage={stage} className="size-[26px]" />
         </span>
         <h3 className="text-[15px] font-semibold">{title}</h3>
@@ -484,11 +489,12 @@ function Accordion({ title, defaultOpen = false, children }: { title: string; de
 }
 
 function Row({ title, list }: { title: ReactNode; list: Product[] }) {
+  const { t } = useI18n()
   return (
     <section className="container-x pt-20">
       <div className="flex items-end justify-between">
         <h2 className="h-display text-4xl sm:text-5xl">{title}</h2>
-        <Link to="/#catalog" className="hidden items-center gap-1 text-sm font-semibold hover:text-wine sm:flex">Весь каталог <ChevronRight className="size-4" /></Link>
+        <Link to="/#catalog" className="hidden items-center gap-1 text-sm font-semibold hover:text-wine sm:flex">{t.common.allCatalog} <ChevronRight className="size-4" /></Link>
       </div>
       <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
         {list.map((x, i) => <ProductCard key={x.id} p={x} index={i} />)}

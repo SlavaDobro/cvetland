@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { products, type Product } from '../data/catalog'
 import { cn, tenge } from '../lib/utils'
+import { useI18n } from '../i18n'
 
 const ease = [0.22, 1, 0.36, 1] as const
 const CYCLE_MS = 7000
@@ -12,56 +13,15 @@ const CYCLE_MS = 7000
 /*  Символика цветов (общепринятые значения во флористике)            */
 /* ------------------------------------------------------------------ */
 
-type Flower = {
-  id: 'rose' | 'peony' | 'hydrangea' | 'chrysanthemum' | 'eucalyptus'
-  name: string
-  says: string
-  text: string
-  fits: string[]
-  match: (p: Product) => boolean
-}
+type Flower = { id: 'rose' | 'peony' | 'hydrangea' | 'chrysanthemum' | 'eucalyptus'; match: (p: Product) => boolean }
 
+// тексты (название, значение, описание) — в src/i18n/dict.ts → flowers.items
 const FLOWERS: Flower[] = [
-  {
-    id: 'rose',
-    name: 'Роза',
-    says: 'Люблю',
-    text: 'Самое прямое признание. Красная — о страсти, розовая — о нежности, белая — о чистых намерениях.',
-    fits: ['любимой', 'на годовщину', 'без повода'],
-    match: (p) => p.category === 'rose',
-  },
-  {
-    id: 'peony',
-    name: 'Пион',
-    says: 'Счастья и благополучия',
-    text: 'Символ процветания и счастливого дома. Пышные бутоны раскрываются день за днём — как пожелание, которое сбывается.',
-    fits: ['на свадьбу', 'на юбилей', 'маме'],
-    match: (p) => /пион/i.test(p.title),
-  },
-  {
-    id: 'hydrangea',
-    name: 'Гортензия',
-    says: 'Спасибо от сердца',
-    text: 'Цветок искренней благодарности. Объёмные соцветия говорят «ты много для меня сделал» без лишних слов.',
-    fits: ['маме', 'учителю', 'коллеге'],
-    match: (p) => /гортенз/i.test(p.title),
-  },
-  {
-    id: 'chrysanthemum',
-    name: 'Хризантема',
-    says: 'Долгих лет',
-    text: 'На Востоке — символ долголетия и уважения. Стойкая, солнечная, долго радует в вазе.',
-    fits: ['старшим', 'руководителю', 'на юбилей'],
-    match: (p) => p.category === 'basket' || /элита|cheap/i.test(p.title),
-  },
-  {
-    id: 'eucalyptus',
-    name: 'Эвкалипт',
-    says: 'Свежего взгляда',
-    text: 'Не цветок, а душа букета: серебристая зелень добавляет воздуха и считается оберегом.',
-    fits: ['в любой букет', 'себе', 'для дома'],
-    match: (p) => /эвкалипт|маме/i.test(p.title),
-  },
+  { id: 'rose', match: (p) => p.category === 'rose' },
+  { id: 'peony', match: (p) => /пион/i.test(p.title) },
+  { id: 'hydrangea', match: (p) => /гортенз/i.test(p.title) },
+  { id: 'chrysanthemum', match: (p) => p.category === 'basket' || /элита|cheap/i.test(p.title) },
+  { id: 'eucalyptus', match: (p) => /эвкалипт|маме/i.test(p.title) },
 ]
 
 /* ------------------------------------------------------------------ */
@@ -176,9 +136,11 @@ function Illustration({ id }: { id: Flower['id'] }) {
 /* ------------------------------------------------------------------ */
 
 export function FlowerLanguage() {
+  const { t, title } = useI18n()
   const [idx, setIdx] = useState(0)
   const [auto, setAuto] = useState(true)
   const flower = FLOWERS[idx]
+  const tx = t.flowers.items[flower.id]
 
   useEffect(() => {
     if (!auto) return
@@ -198,9 +160,9 @@ export function FlowerLanguage() {
       <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
         {/* слева: заголовок и словарь */}
         <div className="min-w-0 lg:col-span-5">
-          <p className="eyebrow !text-paper/50">Язык цветов</p>
-          <h2 className="h-display mt-3 text-5xl sm:text-7xl">Что скажет <em className="text-blush">ваш букет?</em></h2>
-          <p className="mt-5 max-w-md text-paper/65">У каждого цветка своё значение. Выберите, что хотите сказать, — и мы покажем букеты, которые скажут это за вас.</p>
+          <p className="eyebrow !text-paper/50">{t.flowers.eyebrow}</p>
+          <h2 className="h-display mt-3 text-5xl sm:text-7xl">{t.flowers.title.a}<em className="text-blush">{t.flowers.title.em}</em></h2>
+          <p className="mt-5 max-w-md text-paper/65">{t.flowers.lead}</p>
 
           <div className="no-scrollbar -mx-4 mt-10 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:block lg:space-y-0 lg:overflow-visible lg:px-0">
             {FLOWERS.map((f, i) => {
@@ -215,8 +177,8 @@ export function FlowerLanguage() {
                     on ? 'bg-paper text-ink ring-paper lg:bg-transparent lg:text-paper' : 'ring-paper/20 text-paper/55 hover:text-paper',
                   )}
                 >
-                  <span className={cn('font-display italic leading-none transition-all lg:text-[40px]', on ? 'text-lg lg:translate-x-3 lg:text-gold' : 'text-lg')}>{f.name}</span>
-                  <span className={cn('hidden text-sm transition lg:block', on ? 'text-paper' : 'text-paper/35 group-hover:text-paper/60')}>«{f.says}»</span>
+                  <span className={cn('font-display italic leading-none transition-all lg:text-[40px]', on ? 'text-lg lg:translate-x-3 lg:text-gold' : 'text-lg')}>{t.flowers.items[f.id].name}</span>
+                  <span className={cn('hidden text-sm transition lg:block', on ? 'text-paper' : 'text-paper/35 group-hover:text-paper/60')}>«{t.flowers.items[f.id].says}»</span>
                   {on && (
                     <span className="absolute inset-x-0 bottom-[-1px] hidden h-px overflow-hidden lg:block">
                       <motion.span
@@ -238,20 +200,20 @@ export function FlowerLanguage() {
         <div className="min-w-0 lg:col-span-7">
           <div className="relative overflow-hidden rounded-[36px] bg-paper/[0.04] p-6 ring-1 ring-paper/10 sm:p-10">
             <AnimatePresence mode="wait">
-              <motion.div key={flower.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} className="grid items-center gap-8 sm:grid-cols-[200px_1fr] sm:gap-10">
+              <motion.div key={flower.id + t.meta.lang} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} className="grid items-center gap-8 sm:grid-cols-[200px_1fr] sm:gap-10">
                 <div className="mx-auto h-[220px] w-[176px] sm:h-[260px] sm:w-[200px]">
                   <Illustration id={flower.id} />
                 </div>
                 <div>
-                  <p className="text-sm text-paper/50">{flower.name} говорит</p>
+                  <p className="text-sm text-paper/50">{t.flowers.says(tx.name)}</p>
                   <motion.p initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.6, ease }} className="h-display mt-2 text-[42px] italic text-blush sm:text-[52px]">
-                    «{flower.says}»
+                    «{tx.says}»
                   </motion.p>
                   <motion.p initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.6, ease }} className="mt-4 leading-relaxed text-paper/70">
-                    {flower.text}
+                    {tx.text}
                   </motion.p>
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="mt-5 flex flex-wrap gap-2">
-                    {flower.fits.map((f) => (
+                    {tx.fits.map((f) => (
                       <span key={f} className="rounded-full bg-paper/[0.07] px-3 py-1 text-xs text-paper/75 ring-1 ring-paper/10">{f}</span>
                     ))}
                   </motion.div>
@@ -262,8 +224,8 @@ export function FlowerLanguage() {
             {/* букеты с этим цветком */}
             <div className="mt-8 border-t border-paper/10 pt-6">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-paper/55">Скажут это за вас</p>
-                <a href="#catalog" className="flex items-center gap-1 text-sm font-medium text-paper/80 hover:text-paper">Весь каталог <ArrowUpRight className="size-4" /></a>
+                <p className="text-sm text-paper/55">{t.flowers.forYou}</p>
+                <a href="#catalog" className="flex items-center gap-1 text-sm font-medium text-paper/80 hover:text-paper">{t.common.allCatalog} <ArrowUpRight className="size-4" /></a>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-3 sm:gap-4">
                 <AnimatePresence mode="popLayout">
@@ -271,9 +233,9 @@ export function FlowerLanguage() {
                     <motion.div key={flower.id + p.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.3 + i * 0.08, duration: 0.5, ease }}>
                       <Link to={`/product/${p.id}`} className="group block">
                         <span className="block aspect-square overflow-hidden rounded-2xl bg-paper/10">
-                          <img src={p.image} alt={p.title} loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-105" />
+                          <img src={p.image} alt={title(p)} loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-105" />
                         </span>
-                        <span className="mt-2 line-clamp-2 block text-[13px] leading-snug text-paper/80 group-hover:text-paper">{p.title}</span>
+                        <span className="mt-2 line-clamp-2 block text-[13px] leading-snug text-paper/80 group-hover:text-paper">{title(p)}</span>
                         <span className="mt-0.5 block text-sm font-semibold">{tenge(p.price)}</span>
                       </Link>
                     </motion.div>
