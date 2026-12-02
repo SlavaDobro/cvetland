@@ -87,19 +87,19 @@ export function Header() {
 
       <header className={cn('sticky top-0 z-40 transition-all duration-300', scrolled ? 'bg-cream/85 shadow-[0_1px_0_rgb(36_20_24/0.08)] backdrop-blur-xl' : 'bg-cream')}>
         <div className={cn('container-x flex items-center gap-6 transition-all', scrolled ? 'h-16' : 'h-20')}>
-          <button className="-ml-1 p-1 lg:hidden" onClick={() => setMenu(true)} aria-label="Меню"><Menu className="size-6" /></button>
+          <button className="-ml-1 p-1 xl:hidden" onClick={() => setMenu(true)} aria-label="Меню"><Menu className="size-6" /></button>
           <Logo />
 
-          <nav className="ml-6 hidden items-center gap-1 lg:flex">
+          <nav className="ml-4 hidden items-center gap-0.5 xl:flex">
             {nav.map(([label, href]) => (
-              <Link key={label} to={href} className="rounded-full px-3.5 py-2 text-[14.5px] font-medium text-ink/80 transition-colors hover:bg-sand hover:text-ink">
+              <Link key={label} to={href} className="whitespace-nowrap rounded-full px-3 py-2 text-[14.5px] font-medium text-ink/80 transition-colors hover:bg-sand hover:text-ink">
                 {label}
               </Link>
             ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <button className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium hover:bg-sand xl:flex">
+            <button className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium hover:bg-sand 2xl:flex">
               <MapPin className="size-4 text-rose" /> Астана <ChevronDown className="size-3.5 opacity-60" />
             </button>
             <button className="grid size-10 place-items-center rounded-full hover:bg-sand" aria-label="Поиск"><Search className="size-[19px]" /></button>
@@ -133,7 +133,7 @@ export function Header() {
       {/* мобильное меню */}
       <AnimatePresence>
         {menu && (
-          <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-50 xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-ink/40" onClick={() => setMenu(false)} />
             <motion.aside
               initial={{ x: '-100%' }}
