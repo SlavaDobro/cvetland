@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Camera, CheckCheck, ChevronLeft, ChevronRight, Clock, Gift, Moon, Sparkles, X } from 'lucide-react'
 import { budgets, categories, contacts, getProduct, products, recipients, reviewPhotos, type CategoryId } from '../data/catalog'
 import { ProductCard } from '../components/ProductCard'
-import { DeliveryMap } from '../components/DeliveryMap'
+import { FlowerLanguage } from '../components/FlowerLanguage'
 import { LineFlower, TelegramIcon, WhatsAppIcon } from '../components/Icons'
 import { addMinutes, asset, cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
 
@@ -20,7 +20,7 @@ export default function Home() {
       <Marquee />
       <Categories />
       <Catalog finder={finder} setFinder={setFinder} />
-      <DeliveryMap />
+      <FlowerLanguage />
       <ComboBanner />
       <Reviews />
       <FloristCta />
