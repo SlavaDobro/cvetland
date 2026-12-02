@@ -5,43 +5,9 @@ import { ArrowRight, ArrowUpRight, Heart, LayoutGrid, Menu, Phone, Search, X } f
 import { BloomMark, InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
 import { categories, categoryName, contacts, discount, products, recipients } from '../data/catalog'
 import { useCart } from '../lib/cart'
-import { TZ, cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
+import { cn, tenge } from '../lib/utils'
 
 const ease = [0.22, 1, 0.36, 1] as const
-
-/* ------------------------------------------------------------------ */
-/*  Время суток в Астане → «небо» в шапке                              */
-/* ------------------------------------------------------------------ */
-
-type Phase = { id: 'dawn' | 'day' | 'dusk' | 'night'; label: string; sky: string; dark: boolean }
-
-const PHASES: Record<Phase['id'], Phase> = {
-  dawn: { id: 'dawn', label: 'Рассвет', sky: 'linear-gradient(100deg,#f7d4c6 0%,#f9e7d3 55%,#f1dccb 100%)', dark: false },
-  day: { id: 'day', label: 'День', sky: 'linear-gradient(100deg,#f3eadb 0%,#e6eedd 55%,#f5ead8 100%)', dark: false },
-  dusk: { id: 'dusk', label: 'Закат', sky: 'linear-gradient(100deg,#f2b49c 0%,#d76a73 52%,#7d2944 100%)', dark: true },
-  night: { id: 'night', label: 'Ночь', sky: 'linear-gradient(100deg,#1a1230 0%,#2e0b14 58%,#3b1431 100%)', dark: true },
-}
-
-const phaseOf = (h: number): Phase =>
-  h >= 5 && h < 8 ? PHASES.dawn : h >= 8 && h < 17 ? PHASES.day : h >= 17 && h < 20.5 ? PHASES.dusk : PHASES.night
-
-/** Часы Астаны дробным числом. Для показа заказчику: ?hour=22 подменяет время. */
-function useAstanaHour() {
-  const now = useNow(30000)
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0)
-  const real = get('hour') + get('minute') / 60
-  const params = new URLSearchParams(window.location.search)
-  const override = Number(params.get('hour'))
-  if (params.has('hour') && !Number.isNaN(override)) {
-    const hour = Math.min(23.99, Math.max(0, override))
-    // сдвигаем «сейчас», чтобы все подписи времени совпадали с подменённым часом
-    return { now: new Date(now.getTime() + (hour - real) * 3600000), hour }
-  }
-  return { now, hour: real }
-}
-
-const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`
 
 /* ------------------------------------------------------------------ */
 /*  Логотип (используется и в подвале)                                 */
@@ -64,74 +30,48 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
 }
 
 /* ------------------------------------------------------------------ */
-/*  Небесная лента: 24-часовая шкала с солнцем / луной                 */
+/*  Верхняя полоса: преимущества + связь                               */
 /* ------------------------------------------------------------------ */
 
-const STARS = [[4, 30], [9, 65], [15, 25], [22, 55], [31, 35], [38, 70], [47, 28], [55, 60], [63, 22], [71, 52], [79, 32], [86, 66], [93, 40]]
+const OFFERS = ['Фото букета — до отправки', 'Открытка в подарок к каждому заказу', 'Доставка по Астане от 90 минут', 'Оплата Kaspi, картой и в 1 клик']
 
-function SkyRibbon({ phase, hour, now }: { phase: Phase; hour: number; now: Date }) {
-  const pct = (hour / 24) * 100
-  const sun = phase.id === 'day' || phase.id === 'dawn'
-  const labelLeft = pct > 62
-  const ink = phase.dark ? 'text-paper' : 'text-ink'
+function TopBar() {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setI((x) => (x + 1) % OFFERS.length), 3800)
+    return () => clearInterval(t)
+  }, [])
 
   return (
-    <div className={cn('relative overflow-hidden transition-[background] duration-1000', ink)} style={{ background: phase.sky }}>
-      {phase.id === 'night' &&
-        STARS.map(([x, y], i) => (
-          <span key={i} className="absolute size-[2px] animate-twinkle rounded-full bg-paper" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.37}s` }} />
-        ))}
-
+    <div className="grain relative overflow-hidden bg-wine-deep text-paper">
       <div className="container-x relative flex h-11 items-center gap-4 text-[12.5px] sm:gap-6">
-        {/* статус */}
         <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
           <span className="size-2 animate-pulse-dot rounded-full bg-sage" />
-          <span className="hidden sm:inline opacity-75">{phase.label} в Астане ·</span>
-          <b className="font-semibold tabular-nums">{fmtTime(now)}</b>
-          <span className="hidden lg:inline opacity-75">· флористы на смене</span>
+          <span className="opacity-80">Доставка цветов <span className="hidden sm:inline">по Астане </span>24/7</span>
         </div>
 
-        {/* шкала суток */}
-        <div className="relative h-full min-w-0 flex-1" aria-label={`Сейчас ${hhmm(hour)}, доставляем круглосуточно`}>
-          <div
-            className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full opacity-80"
-            style={{ background: 'linear-gradient(90deg,#2e0b14 0%,#3b1431 18%,#f2b49c 24%,#f3e2c4 34%,#dfe7d9 50%,#f3e2c4 66%,#d76a73 76%,#3b1431 86%,#2e0b14 100%)' }}
-          />
-          {[0, 6, 12, 18, 24].map((t) => (
-            <span key={t} className="absolute top-1/2 hidden translate-y-[7px] text-[9px] font-semibold tabular-nums opacity-45 md:block" style={{ left: `${(t / 24) * 100}%`, transform: `translate(${t === 0 ? '0' : t === 24 ? '-100%' : '-50%'}, 7px)` }}>
-              {String(t).padStart(2, '0')}
-            </span>
-          ))}
-          {/* светило */}
-          <motion.div className="absolute top-1/2" initial={false} animate={{ left: `${pct}%` }} transition={{ duration: 1.2, ease }} style={{ translateX: '-50%', translateY: '-50%' }}>
-            {sun ? (
-              <span className="relative block size-4 rounded-full bg-gold shadow-[0_0_0_4px_rgb(201_164_106/0.25),0_0_18px_4px_rgb(255_210_140/0.7)]">
-                <span className="absolute inset-0 animate-ping rounded-full bg-gold/40" />
-              </span>
-            ) : (
-              <span className="block size-4 rounded-full shadow-[inset_-5px_-1px_0_0_#f4e9d6,0_0_14px_2px_rgb(244_233_214/0.35)]" />
-            )}
-          </motion.div>
-          {/* подпись у светила */}
-          <motion.span
-            initial={false}
-            animate={{ left: `${pct}%` }}
-            transition={{ duration: 1.2, ease }}
-            className="absolute top-1/2 hidden -translate-y-[calc(50%+9px)] whitespace-nowrap text-[11px] font-medium md:block"
-            style={{ translateX: labelLeft ? 'calc(-100% - 16px)' : '16px' }}
-          >
-            закажите сейчас — привезём к <b className="font-semibold">{fmtTime(eta(now))}</b>
-          </motion.span>
+        <div className="relative hidden h-full min-w-0 flex-1 items-center justify-center overflow-hidden md:flex">
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={i}
+              initial={{ y: 16, opacity: 0, filter: 'blur(4px)' }}
+              animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+              exit={{ y: -16, opacity: 0, filter: 'blur(4px)' }}
+              transition={{ duration: 0.45, ease }}
+              className="absolute flex items-center gap-2 whitespace-nowrap"
+            >
+              <span className="text-gold">✿</span> {OFFERS[i]}
+            </motion.span>
+          </AnimatePresence>
         </div>
 
-        {/* связь */}
-        <div className="flex shrink-0 items-center gap-3.5">
+        <div className="ml-auto flex shrink-0 items-center gap-3.5">
           <a href={contacts.phoneHref} className="hidden items-center gap-1.5 font-medium hover:opacity-70 lg:flex">
             <Phone className="size-3.5" /> {contacts.phone}
           </a>
           <a href={contacts.wa} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="hover:opacity-70"><WhatsAppIcon /></a>
-          <a href={contacts.tg} target="_blank" rel="noreferrer" aria-label="Telegram" className="hidden hover:opacity-70 sm:block"><TelegramIcon /></a>
-          <a href={contacts.ig} target="_blank" rel="noreferrer" aria-label="Instagram" className="hidden hover:opacity-70 sm:block"><InstagramIcon /></a>
+          <a href={contacts.tg} target="_blank" rel="noreferrer" aria-label="Telegram" className="hover:opacity-70"><TelegramIcon /></a>
+          <a href={contacts.ig} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:opacity-70"><InstagramIcon /></a>
         </div>
       </div>
     </div>
@@ -184,8 +124,6 @@ type Panel = 'catalog' | 'search' | null
 
 export function Header() {
   const { count, setOpen, favs } = useCart()
-  const { now, hour } = useAstanaHour()
-  const phase = phaseOf(hour)
   const location = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -216,7 +154,7 @@ export function Header() {
 
   return (
     <>
-      <SkyRibbon phase={phase} hour={hour} now={now} />
+      <TopBar />
 
       <header className="pointer-events-none sticky top-0 z-40 pt-2.5 sm:pt-3">
         <div className="mx-auto w-full max-w-[1360px] px-2.5 sm:px-6 lg:px-10">
@@ -332,7 +270,7 @@ export function Header() {
         )}
       </AnimatePresence>
 
-      <MobileMenu open={menu} onClose={() => setMenu(false)} phase={phase} now={now} />
+      <MobileMenu open={menu} onClose={() => setMenu(false)} />
     </>
   )
 }
@@ -470,28 +408,27 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
 /*  Мобильное меню — на «небе» текущего времени суток                  */
 /* ------------------------------------------------------------------ */
 
-function MobileMenu({ open, onClose, phase, now }: { open: boolean; onClose: () => void; phase: Phase; now: Date }) {
+function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const links = [['Хиты недели', '/#catalog'], ['Розы', '/#catalog'], ['Пионы', '/#catalog'], ['Клубника в шоколаде', '/#catalog'], ['Комбо', '/#combo'], ['Подбор по поводу', '/#finder']] as const
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className={cn('fixed inset-0 z-50 flex flex-col overflow-y-auto xl:hidden', phase.dark ? 'text-paper' : 'text-ink')}
-          style={{ background: phase.sky }}
+          className="grain fixed inset-0 z-50 flex flex-col overflow-y-auto bg-wine-deep text-paper xl:hidden"
           initial={{ clipPath: 'circle(0% at 32px 80px)' }}
           animate={{ clipPath: 'circle(150% at 32px 80px)' }}
           exit={{ clipPath: 'circle(0% at 32px 80px)' }}
           transition={{ duration: 0.6, ease }}
         >
           <div className="flex items-center justify-between px-5 pt-5">
-            <Logo light={phase.dark} />
-            <button onClick={onClose} className={cn('grid size-11 place-items-center rounded-full ring-1', phase.dark ? 'ring-paper/25' : 'ring-ink/15')} aria-label="Закрыть"><X className="size-5" /></button>
+            <Logo light />
+            <button onClick={onClose} className="grid size-11 place-items-center rounded-full ring-1 ring-paper/25" aria-label="Закрыть"><X className="size-5" /></button>
           </div>
-          <p className="mt-6 px-5 text-sm opacity-75">{phase.label} в Астане · {fmtTime(now)} — привезём к {fmtTime(eta(now))}</p>
+          <p className="mt-6 px-5 text-sm opacity-70">Круглосуточная доставка цветов по Астане</p>
           <nav className="mt-4 px-5">
             {links.map(([label, href], i) => (
               <motion.div key={label} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05, duration: 0.5, ease }}>
-                <Link to={href} onClick={onClose} className={cn('flex items-baseline gap-3 border-b py-3.5 font-display text-[34px] italic leading-none', phase.dark ? 'border-paper/15' : 'border-ink/10')}>
+                <Link to={href} onClick={onClose} className="flex items-baseline gap-3 border-b border-paper/15 py-3.5 font-display text-[34px] italic leading-none">
                   <span className="font-sans text-[11px] font-semibold not-italic opacity-50">0{i + 1}</span>
                   {label}
                 </Link>
