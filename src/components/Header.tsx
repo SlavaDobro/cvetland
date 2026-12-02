@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Heart, LayoutGrid, Menu, Phone, Search, X } from 'lucide-react'
 import { BloomMark, InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
+import { MenuGlyph, type MenuKind } from './Glyphs'
 import { categories, categoryName, contacts, discount, products, recipients } from '../data/catalog'
 import { useCart } from '../lib/cart'
 import { cn, tenge } from '../lib/utils'
@@ -405,11 +406,19 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Мобильное меню — на «небе» текущего времени суток                  */
+/*  Мобильное меню                                                     */
 /* ------------------------------------------------------------------ */
 
+const MENU_LINKS: [string, string, MenuKind][] = [
+  ['Хиты недели', '/#catalog', 'hits'],
+  ['Розы', '/#catalog', 'rose'],
+  ['Пионы', '/#catalog', 'peony'],
+  ['Клубника в шоколаде', '/#catalog', 'strawberry'],
+  ['Комбо', '/#combo', 'combo'],
+  ['Подбор по поводу', '/#finder', 'finder'],
+]
+
 function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const links = [['Хиты недели', '/#catalog'], ['Розы', '/#catalog'], ['Пионы', '/#catalog'], ['Клубника в шоколаде', '/#catalog'], ['Комбо', '/#combo'], ['Подбор по поводу', '/#finder']] as const
   return (
     <AnimatePresence>
       {open && (
@@ -426,10 +435,12 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
           <p className="mt-6 px-5 text-sm opacity-70">Круглосуточная доставка цветов по Астане</p>
           <nav className="mt-4 px-5">
-            {links.map(([label, href], i) => (
+            {MENU_LINKS.map(([label, href, kind], i) => (
               <motion.div key={label} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05, duration: 0.5, ease }}>
-                <Link to={href} onClick={onClose} className="flex items-baseline gap-3 border-b border-paper/15 py-3.5 font-display text-[34px] italic leading-none">
-                  <span className="font-sans text-[11px] font-semibold not-italic opacity-50">0{i + 1}</span>
+                <Link to={href} onClick={onClose} className="group flex items-center gap-4 border-b border-paper/15 py-3 font-display text-[34px] italic leading-none">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-paper/[0.07] text-gold ring-1 ring-paper/10 transition group-active:scale-90">
+                    <MenuGlyph kind={kind} delay={0.35 + i * 0.08} className="size-6" />
+                  </span>
                   {label}
                 </Link>
               </motion.div>

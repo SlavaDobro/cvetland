@@ -10,6 +10,7 @@ import {
 } from '../data/catalog'
 import { ProductCard } from '../components/ProductCard'
 import { WhatsAppIcon } from '../components/Icons'
+import { GrowthGlyph } from '../components/Glyphs'
 import { useCart } from '../lib/cart'
 import { astanaHour, cn, eta, fmtTime, nextDays, tenge, useNow } from '../lib/utils'
 
@@ -124,7 +125,7 @@ function ProductView({ p }: { p: Product }) {
               <Truck className="size-4" /> Можем привезти сегодня к {fmtTime(eta(now))}
             </p>
 
-            <Block n="01" title="Размер букета">
+            <Block stage={0} title="Размер букета">
               <div className="grid grid-cols-3 gap-2">
                 {sizes.map((s) => (
                   <button key={s.id} onClick={() => setSize(s.id)} className={cn('rounded-2xl border p-3 text-left transition', size === s.id ? 'border-ink bg-ink text-paper' : 'border-ink/15 hover:border-ink/40')}>
@@ -135,7 +136,7 @@ function ProductView({ p }: { p: Product }) {
               </div>
             </Block>
 
-            <Block n="02" title="Упаковка" aside={wraps.find((w) => w.id === wrap)!.label}>
+            <Block stage={1} title="Упаковка" aside={wraps.find((w) => w.id === wrap)!.label}>
               <div className="flex gap-3">
                 {wraps.map((w) => (
                   <button key={w.id} onClick={() => setWrap(w.id)} aria-label={w.label} title={w.label} className={cn('grid size-12 place-items-center rounded-full ring-offset-2 ring-offset-cream transition', wrap === w.id ? 'ring-2 ring-ink' : 'ring-1 ring-ink/10 hover:ring-ink/30')}>
@@ -145,7 +146,7 @@ function ProductView({ p }: { p: Product }) {
               </div>
             </Block>
 
-            <Block n="03" title="Добавить к подарку">
+            <Block stage={2} title="Добавить к подарку">
               <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
                 {addons.map((a) => {
                   const on = extra.has(a.id)
@@ -172,12 +173,12 @@ function ProductView({ p }: { p: Product }) {
             </Block>
 
             {extra.has('card') && (
-              <Block n="04" title="Текст открытки">
+              <Block stage={3} title="Текст открытки">
                 <Postcard note={note} setNote={setNote} />
               </Block>
             )}
 
-            <Block n={extra.has('card') ? '05' : '04'} title="Когда доставить">
+            <Block stage={4} title="Когда доставить">
               <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
                 {nextDays(now, 6).map((x) => (
                   <button key={x.i} onClick={() => setDay(x.i)} className={cn('w-[74px] shrink-0 rounded-2xl border py-2.5 text-center transition', day === x.i ? 'border-ink bg-ink text-paper' : 'border-ink/15 hover:border-ink/40')}>
@@ -433,11 +434,13 @@ function Postcard({ note, setNote }: { note: string; setNote: (v: string) => voi
 }
 
 /* ---------- мелкие части ---------- */
-function Block({ n, title, aside, children }: { n: string; title: string; aside?: string; children: ReactNode }) {
+function Block({ stage, title, aside, children }: { stage: 0 | 1 | 2 | 3 | 4; title: string; aside?: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <div className="mb-3 flex items-baseline gap-3">
-        <span className="font-display text-lg italic text-rose">{n}</span>
+      <div className="mb-3 flex items-center gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush/70 text-wine" title="Букет растёт по мере выбора">
+          <GrowthGlyph stage={stage} className="size-[26px]" />
+        </span>
         <h3 className="text-[15px] font-semibold">{title}</h3>
         {aside && <span className="ml-auto text-sm text-ink-soft">{aside}</span>}
       </div>
