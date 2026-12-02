@@ -453,11 +453,21 @@ const MENU_LINKS: [string, MenuKind][] = [
 
 function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n()
+
+  // пока меню открыто, страница под ним не прокручивается
+  useEffect(() => {
+    if (!open) return
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    return () => { html.style.overflow = prev }
+  }, [open])
+
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className="grain fixed inset-0 z-50 flex flex-col overflow-y-auto bg-wine-deep text-paper xl:hidden"
+          className="grain fixed inset-0 z-50 flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-wine-deep text-paper xl:hidden"
           initial={{ clipPath: 'circle(0% at 32px 80px)' }}
           animate={{ clipPath: 'circle(150% at 32px 80px)' }}
           exit={{ clipPath: 'circle(0% at 32px 80px)' }}
@@ -483,14 +493,49 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
               </motion.div>
             ))}
           </nav>
-          <div className="no-scrollbar mt-6 flex gap-3 overflow-x-auto px-5 pb-2">
-            {categories.slice(0, 7).map((c) => (
-              <Link key={c.id} to="/#catalog" onClick={onClose} className="w-20 shrink-0 text-center text-[11px] font-medium">
-                <span className="block aspect-[4/5] overflow-hidden rounded-t-full rounded-b-xl bg-paper/40">
-                  <img src={c.image} alt="" className="size-full object-cover" />
-                </span>
-                <span className="mt-1.5 block truncate">{t.categories[c.id]}</span>
-              </Link>
+          {/* «Клумба»: категории вырастают из земли, без горизонтальной прокрутки */}
+          <div className="mt-7 px-5">
+            <p className="eyebrow !text-paper/45">{t.header.showcase}</p>
+            {[categories.slice(0, 4), categories.slice(4, 8)].map((row, r) => (
+              <div key={r} className="@container relative mt-4 grid grid-cols-4 gap-2.5">
+                {row.map((c, k) => {
+                  const i = r * 4 + k
+                  return (
+                    <Link key={c.id} to="/#catalog" onClick={onClose} className="group relative z-10 min-w-0 text-center">
+                      <motion.span
+                        className="block origin-bottom"
+                        initial={{ scaleY: 0, scaleX: 0.6, opacity: 0 }}
+                        animate={{ scaleY: 1, scaleX: 1, opacity: 1 }}
+                        transition={{ delay: 0.55 + i * 0.06, type: 'spring', stiffness: 260, damping: 18 }}
+                      >
+                        <span className="block aspect-[4/5] overflow-hidden rounded-t-full rounded-b-md bg-paper ring-1 ring-paper/10 transition group-active:scale-95">
+                          <img src={c.image} alt="" className="size-full object-cover" />
+                        </span>
+                      </motion.span>
+                      <motion.span
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.8 + i * 0.06, duration: 0.4 }}
+                        className="mt-2 line-clamp-2 block text-[10.5px] font-medium leading-tight text-paper/80"
+                      >
+                        {t.categories[c.id]}
+                      </motion.span>
+                    </Link>
+                  )
+                })}
+                {/* линия земли: ровно под основанием арок (ширина колонки × 5/4) */}
+                <motion.span
+                  aria-hidden
+                  className="pointer-events-none absolute -inset-x-2 z-20 h-px origin-left"
+                  style={{
+                    top: 'calc((100cqw - 1.875rem) / 4 * 1.25)',
+                    background: 'linear-gradient(90deg, transparent, rgb(201 164 106 / .7) 12%, rgb(201 164 106 / .7) 88%, transparent)',
+                  }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.45 + r * 0.1, duration: 0.6, ease }}
+                />
+              </div>
             ))}
           </div>
           <div className="mt-auto space-y-3 px-5 pb-8 pt-6">
