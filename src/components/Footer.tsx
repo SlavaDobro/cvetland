@@ -15,7 +15,7 @@ export function Footer() {
         <div className="md:col-span-5">
           <Logo light />
           <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-paper/65">
-            Круглосуточная доставка цветов по Астане и ещё 26 городам Казахстана. Собираем вручную, показываем фото до отправки.
+            Круглосуточная доставка цветов по Астане и ещё 25 городам Казахстана. Собираем вручную, доставляем от 1 часа.
           </p>
           <form className="mt-8 flex max-w-sm rounded-full bg-paper/10 p-1.5 ring-1 ring-paper/15 focus-within:ring-paper/40" onSubmit={(e) => e.preventDefault()}>
             <input type="email" placeholder="E-mail для акций" className="min-w-0 flex-1 bg-transparent px-4 text-sm text-paper outline-none placeholder:text-paper/40" />

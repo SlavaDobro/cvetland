@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Camera, CheckCheck, ChevronLeft, ChevronRight, Clock, Gift, Moon, Sparkles, X } from 'lucide-react'
 import { budgets, categories, contacts, getProduct, products, recipients, reviewPhotos, type CategoryId } from '../data/catalog'
 import { ProductCard } from '../components/ProductCard'
+import { DeliveryMap } from '../components/DeliveryMap'
 import { LineFlower, TelegramIcon, WhatsAppIcon } from '../components/Icons'
 import { addMinutes, asset, cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
 
@@ -19,7 +20,7 @@ export default function Home() {
       <Marquee />
       <Categories />
       <Catalog finder={finder} setFinder={setFinder} />
-      <LiveProcess />
+      <DeliveryMap />
       <ComboBanner />
       <Reviews />
       <FloristCta />
@@ -149,7 +150,7 @@ function Hero({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder) =>
             [Clock, 'от 90 минут', 'доставка по Астане'],
             [Moon, '24/7', 'принимаем и возим заказы'],
             [Camera, 'Фото', 'букета до отправки'],
-            [Gift, '27 городов', 'доставка по Казахстану'],
+            [Gift, '26 городов', 'доставка по Казахстану'],
           ].map(([Icon, big, small]) => {
             const I = Icon as typeof Clock
             return (
@@ -307,65 +308,6 @@ function Catalog({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder)
           </button>
         </div>
       )}
-    </section>
-  )
-}
-
-/* ================= «В ПРЯМОМ ЭФИРЕ» ================= */
-function LiveProcess() {
-  const now = useNow()
-  const steps = [
-    { t: now, title: 'Вы оформили заказ', text: 'Сайт, WhatsApp или звонок — в любое время суток.' },
-    { t: addMinutes(now, 10), title: 'Флорист собирает', text: 'Цветы из утренней поставки, руками мастера, без шаблонов.' },
-    { t: addMinutes(now, 40), title: 'Фото вам в WhatsApp', text: 'Видите букет до отправки. Что-то поправить — поправим.' },
-    { t: eta(now), title: 'Вручаем лично в руки', text: 'Курьер напишет, когда букет у получателя.' },
-  ]
-  return (
-    <section className="grain relative mt-28 overflow-hidden bg-wine-deep py-20 text-paper sm:py-28">
-      <LineFlower className="pointer-events-none absolute -right-6 top-10 h-[420px] text-paper/10 sm:right-10" />
-      <div className="container-x grid gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <p className="eyebrow !text-paper/50">Как это работает</p>
-          <h2 className="h-display mt-3 text-5xl sm:text-7xl">Ваш букет — <em className="text-blush">в прямом эфире</em></h2>
-          <p className="mt-5 max-w-lg text-paper/65">Мы не прячем процесс. Если оформить заказ прямо сейчас, всё будет выглядеть примерно так:</p>
-
-          <ol className="relative mt-12 space-y-9 border-l border-paper/15 pl-8">
-            {steps.map((s, i) => (
-              <motion.li key={i} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.12, duration: 0.6, ease }} className="relative">
-                <span className={cn('absolute -left-[38.5px] top-1 grid size-[17px] place-items-center rounded-full ring-4 ring-wine-deep', i === 0 ? 'bg-sage' : 'bg-paper/25')}>
-                  {i === 0 && <span className="size-[17px] animate-ping rounded-full bg-sage/60" />}
-                </span>
-                <div className="flex flex-wrap items-baseline gap-x-4">
-                  <span className="font-display text-3xl font-semibold lining-nums tabular-nums text-gold">{fmtTime(s.t)}</span>
-                  <span className="text-xl font-medium">{s.title}</span>
-                </div>
-                <p className="mt-1 text-paper/60">{s.text}</p>
-              </motion.li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Телефон */}
-        <div className="flex justify-center lg:col-span-5 lg:justify-end">
-          <motion.div initial={{ opacity: 0, y: 40, rotate: 4 }} whileInView={{ opacity: 1, y: 0, rotate: -3 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }} className="w-[300px] rounded-[44px] bg-ink p-3 shadow-[0_40px_80px_-20px_rgb(0_0_0/0.6)] ring-1 ring-paper/10">
-            <div className="overflow-hidden rounded-[34px] bg-[#efe7dc]">
-              <div className="flex items-center gap-3 bg-[#1f2c26] px-4 pb-3 pt-6 text-paper">
-                <span className="grid size-9 place-items-center rounded-full bg-wine font-display text-lg italic">Ц</span>
-                <span className="text-sm"><b className="block font-semibold">Цветландия</b><span className="text-[11px] text-paper/60">в сети</span></span>
-              </div>
-              <div className="space-y-2.5 p-3 text-[13px] text-ink">
-                <div className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-tr-sm bg-[#d8f5c8] px-3 py-2">Здравствуйте! Хочу «Комбо Маме» к 19:00 🙏</div>
-                <div className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white p-1.5">
-                  <img src={asset('img/p/buket-iz-9-roz-s-evkaliptom-mame.jpg')} alt="" className="aspect-square w-full rounded-xl object-cover" />
-                  <p className="px-1.5 pb-1 pt-2">Ваш букет готов 💐 Отправляем курьера?</p>
-                  <p className="px-1.5 text-right text-[10px] text-ink-soft">{fmtTime(steps[2].t)}</p>
-                </div>
-                <div className="ml-auto w-fit rounded-2xl rounded-tr-sm bg-[#d8f5c8] px-3 py-2">Да, идеально! ❤️</div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
     </section>
   )
 }
