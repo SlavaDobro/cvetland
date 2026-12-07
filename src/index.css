@@ -15,6 +15,7 @@
   --color-sage-ink: #4a6545; /* зелёный для мелкого текста: 6.5:1 на белом */
   --color-gold: #c9a46a;
   --color-wa: #1fa855;
+  --color-wa-ink: #10703a; /* зелёный WhatsApp для текста: 6:1 на белом */
 
   --font-display: "Cormorant Garamond", "Times New Roman", serif;
   --font-sans: "Onest", system-ui, sans-serif;

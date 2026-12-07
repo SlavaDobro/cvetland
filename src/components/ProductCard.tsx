@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Heart, Plus, Star } from 'lucide-react'
-import { discount, reviewsOf, type Product } from '../data/catalog'
+import { discount, reviewsOf, waLink, type Product } from '../data/catalog'
 import { useCart } from '../lib/cart'
 import { useI18n } from '../i18n'
+import { WhatsAppIcon } from './Icons'
 import { cn, tenge } from '../lib/utils'
 
 /**
@@ -18,6 +19,10 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
   const r = reviewsOf(p) // демо-рейтинг, см. catalog.ts
   const rating = r.rating.toFixed(1).replace('.', ',')
   const fav = favs.has(p.id)
+  // флористу сразу видно, какой букет: название, цена и ссылка на карточку
+  const url = new URL(`product/${p.id}`, location.origin + import.meta.env.BASE_URL).href
+  const wa = waLink(`${t.common.greet}: ${title(p)} (${tenge(p.price)})
+${url}`)
 
   return (
     <motion.article
@@ -25,7 +30,7 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.45, delay: (index % 4) * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex flex-col rounded-[24px] border border-transparent bg-white p-2 shadow-[0_0_0_1px_rgb(36_20_24/0.05),0_1px_2px_rgb(36_20_24/0.04),0_10px_24px_-14px_rgb(46_11_20/0.18)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgb(36_20_24/0.06),0_2px_4px_rgb(36_20_24/0.05),0_18px_36px_-16px_rgb(46_11_20/0.28)]"
+      className="@container group relative flex flex-col rounded-[24px] border border-transparent bg-white p-2 shadow-[0_0_0_1px_rgb(36_20_24/0.05),0_1px_2px_rgb(36_20_24/0.04),0_10px_24px_-14px_rgb(46_11_20/0.18)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgb(36_20_24/0.06),0_2px_4px_rgb(36_20_24/0.05),0_18px_36px_-16px_rgb(46_11_20/0.28)]"
     >
       <div className="relative">
       <Link to={`/product/${p.id}`} className="relative block overflow-hidden rounded-[16px] bg-cream">
@@ -69,7 +74,7 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
         {title(p)}
       </Link>
 
-      <div className="mt-auto flex flex-col gap-2 px-1 pb-1 pt-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-auto flex flex-col gap-2 px-1 pt-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="order-2 flex items-center gap-1 px-0.5 text-[13px] sm:order-1">
           <span className="sr-only">{t.common.ratingAria(rating, r.count)}</span>
           <Star className="size-[15px] shrink-0 fill-gold text-gold" strokeWidth={0} aria-hidden />
@@ -81,6 +86,17 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
           {p.oldPrice && <s className="text-[12px] tabular-nums text-ink-soft">{tenge(p.oldPrice).replace(' ₸', '')}</s>}
         </span>
       </div>
+
+      <a
+        href={wa}
+        target="_blank"
+        rel="noreferrer"
+        className="mx-1 mb-1 mt-2.5 flex items-center justify-center gap-1.5 rounded-[12px] bg-wa/10 px-2 py-2.5 text-[13px] font-semibold text-wa-ink transition-[background-color,color,transform] duration-200 hover:bg-wa-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wa-ink active:scale-[0.97] @[16rem]:text-[14px]"
+      >
+        <WhatsAppIcon className="size-[17px] shrink-0" />
+        <span className="truncate @[16rem]:hidden" aria-hidden>{t.common.orderWaShort}</span>
+        <span className="truncate @max-[16rem]:sr-only">{t.common.orderWa}</span>
+      </a>
     </motion.article>
   )
 }
