@@ -174,13 +174,13 @@ function Categories() {
           <button onClick={() => scroll(1)} className="grid size-12 place-items-center rounded-full border border-ink/15 hover:bg-ink hover:text-paper" aria-label={t.home.forward}><ChevronRight /></button>
         </div>
       </div>
-      <div ref={scroller} className="no-scrollbar -mx-4 mt-10 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:scroll-px-6 lg:scroll-px-10 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div ref={scroller} className="no-scrollbar -mx-4 mt-10 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 pt-2 sm:scroll-px-6 lg:scroll-px-10 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-10 lg:px-10">
         {categories.map((c, i) => (
           <motion.a
             key={c.id}
             href="#catalog"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: 24 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.05, duration: 0.6, ease }}
             className="group w-[40vw] max-w-[200px] shrink-0 snap-start sm:w-[200px]"

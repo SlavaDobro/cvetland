@@ -135,7 +135,9 @@
   .cl-mark .cl-h { transition: none; }
 }
 
+/* горизонтальная лента: без полосы прокрутки и без вертикального «люфта» под колесом мыши */
 @utility no-scrollbar {
   scrollbar-width: none;
+  overflow-y: hidden;
   &::-webkit-scrollbar { display: none; }
 }
