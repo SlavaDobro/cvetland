@@ -1,14 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { Check, Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../lib/cart'
-import { tenge } from '../lib/utils'
+import { eta, fmtTime, tenge, useNow } from '../lib/utils'
 import { waLink } from '../data/catalog'
 import { WhatsAppIcon } from './Icons'
 import { useI18n } from '../i18n'
 
 export function CartDrawer() {
   const { open, setOpen, items, total, setQty, remove } = useCart()
+  const now = useNow(30000)
   const { t, title } = useI18n()
   const order = items.map((i) => `• ${title(i.product)}${i.note ? ` (${i.note})` : ''} × ${i.qty} — ${tenge(i.price * i.qty)}`).join('\n')
 
@@ -61,7 +62,8 @@ export function CartDrawer() {
                   ))}
                 </ul>
                 <div className="space-y-3 border-t border-ink/10 bg-cream px-6 py-5">
-                  <div className="flex items-center gap-2 text-[13px] text-sage-ink"><Check className="size-4" /> {t.cart.perks}</div>
+                  <div className="flex items-center gap-2 text-[13px] font-medium text-ink"><Truck className="size-4 shrink-0 text-wine" /> {t.cart.eta(fmtTime(eta(now)))}</div>
+                  <div className="flex items-center gap-2 text-[13px] text-sage-ink"><Check className="size-4 shrink-0" /> {t.cart.perks}</div>
                   <div className="flex items-baseline justify-between">
                     <span className="text-ink-soft">{t.cart.total}</span>
                     <span className="text-2xl font-bold">{tenge(total)}</span>

@@ -42,6 +42,18 @@ export const categoryName: Record<CategoryId, string> = {
 
 export const getProduct = (id: string) => products.find((p) => p.id === id)
 
+/**
+ * ДЕМО-ДАННЫЕ для макета: рейтинг и число отзывов.
+ * Стабильно выводятся из id товара. Перед запуском заменить реальными отзывами из CMS.
+ */
+export function reviewsOf(p: Product) {
+  let h = 0
+  for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const rating = 4.6 + (h % 5) / 10 // 4.6–5.0
+  const count = 12 + (h % 470)
+  return { rating, count }
+}
+
 export const discount = (p: Product) =>
   p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0
 

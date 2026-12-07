@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Heart, Plus, Truck } from 'lucide-react'
-import { discount, type Product } from '../data/catalog'
+import { Heart, Plus, Star } from 'lucide-react'
+import { discount, reviewsOf, type Product } from '../data/catalog'
 import { useCart } from '../lib/cart'
 import { useI18n } from '../i18n'
-import { cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
+import { cn, tenge } from '../lib/utils'
 
 /**
  * Карточка в формате маркетплейса: белая подложка, фото со скруглением внутри,
@@ -14,8 +14,9 @@ import { cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
 export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
   const { add, favs, toggleFav } = useCart()
   const { t, title } = useI18n()
-  const now = useNow(60000)
   const d = discount(p)
+  const r = reviewsOf(p) // демо-рейтинг, см. catalog.ts
+  const rating = r.rating.toFixed(1).replace('.', ',')
   const fav = favs.has(p.id)
 
   return (
@@ -69,8 +70,11 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
       </Link>
 
       <div className="mt-auto flex flex-col gap-2 px-1 pb-1 pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="order-2 flex items-center gap-1 px-0.5 text-[12px] font-medium text-sage-ink sm:order-1">
-          <Truck className="size-3.5 shrink-0" strokeWidth={1.75} /> {t.common.deliverAt(fmtTime(eta(now)))}
+        <span className="order-2 flex items-center gap-1 px-0.5 text-[13px] sm:order-1">
+          <span className="sr-only">{t.common.ratingAria(rating, r.count)}</span>
+          <Star className="size-[15px] shrink-0 fill-gold text-gold" strokeWidth={0} aria-hidden />
+          <span className="font-semibold tabular-nums text-ink" aria-hidden>{rating}</span>
+          <span className="tabular-nums text-ink-soft" aria-hidden>{t.common.reviews(r.count)}</span>
         </span>
         <span className="order-1 inline-flex w-fit items-baseline gap-1.5 rounded-[10px] bg-cream px-2.5 py-1.5 sm:order-2">
           <span className="text-[16px] font-bold tabular-nums tracking-tight">{tenge(p.price)}</span>
