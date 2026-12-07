@@ -61,7 +61,7 @@ export function CartDrawer() {
                   ))}
                 </ul>
                 <div className="space-y-3 border-t border-ink/10 bg-cream px-6 py-5">
-                  <div className="flex items-center gap-2 text-[13px] text-sage"><Check className="size-4" /> {t.cart.perks}</div>
+                  <div className="flex items-center gap-2 text-[13px] text-sage-ink"><Check className="size-4" /> {t.cart.perks}</div>
                   <div className="flex items-baseline justify-between">
                     <span className="text-ink-soft">{t.cart.total}</span>
                     <span className="text-2xl font-bold">{tenge(total)}</span>

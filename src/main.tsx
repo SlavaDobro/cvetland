@@ -1,6 +1,7 @@
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
 import './index.css'
 import { CartProvider } from './lib/cart'
 import { LangProvider } from './i18n'
@@ -21,6 +22,7 @@ function ScrollTop() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <MotionConfig reducedMotion="user">
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
       <LangProvider>
       <CartProvider>
@@ -39,5 +41,6 @@ createRoot(document.getElementById('root')!).render(
       </CartProvider>
       </LangProvider>
     </BrowserRouter>
+    </MotionConfig>
   </StrictMode>,
 )

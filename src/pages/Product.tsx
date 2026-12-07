@@ -124,7 +124,7 @@ function ProductView({ p }: { p: Product }) {
               {unitOld && <span className="pb-1 text-lg text-ink-soft line-through">{tenge(unitOld)}</span>}
               {unitOld && <span className="mb-1 rounded-full bg-blush px-3 py-1 text-xs font-semibold text-wine">{tp.save(tenge(unitOld - unit))}</span>}
             </div>
-            <p className="mt-3 flex items-center gap-2 text-sm font-medium text-sage">
+            <p className="mt-3 flex items-center gap-2 text-sm font-medium text-sage-ink">
               <Truck className="size-4" /> {tp.canToday(fmtTime(eta(now)))}
             </p>
 
@@ -208,7 +208,7 @@ function ProductView({ p }: { p: Product }) {
                       )}
                     >
                       {slotLabel(s)}
-                      {s.id === 'asap' && <span className={cn('text-xs', slot === s.id ? 'text-paper/75' : 'text-sage')}>{tp.approx(fmtTime(eta(now)))}</span>}
+                      {s.id === 'asap' && <span className={cn('text-xs', slot === s.id ? 'text-paper/75' : 'text-sage-ink')}>{tp.approx(fmtTime(eta(now)))}</span>}
                     </button>
                   )
                 })}
@@ -423,7 +423,7 @@ function Postcard({ note, setNote }: { note: string; setNote: (v: string) => voi
           onChange={(e) => setNote(e.target.value.slice(0, 160))}
           rows={3}
           placeholder={t.product.cardPlaceholder}
-          className="relative mt-5 w-full resize-none bg-transparent font-hand text-[25px] leading-[30px] text-wine outline-none placeholder:text-wine/35"
+          className="relative mt-5 w-full resize-none bg-transparent font-display text-[24px] italic leading-[30px] text-wine outline-none placeholder:text-wine/35"
         />
         <span className="absolute bottom-2 right-4 text-[11px] text-ink-soft">{note.length}/160</span>
       </div>
@@ -496,7 +496,7 @@ function Row({ title, list }: { title: ReactNode; list: Product[] }) {
         <h2 className="h-display text-4xl sm:text-5xl">{title}</h2>
         <Link to="/#catalog" className="hidden items-center gap-1 text-sm font-semibold hover:text-wine sm:flex">{t.common.allCatalog} <ChevronRight className="size-4" /></Link>
       </div>
-      <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-5">
         {list.map((x, i) => <ProductCard key={x.id} p={x} index={i} />)}
       </div>
     </section>

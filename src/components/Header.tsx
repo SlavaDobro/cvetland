@@ -21,14 +21,16 @@ export function Logo({ light = false, compact = false, pulse }: { light?: boolea
   const { t } = useI18n()
   return (
     <Link to="/" className="group flex items-center gap-1.5 min-[400px]:gap-2.5" aria-label={t.common.toHome}>
-      <BrandMark light={light} pulse={pulse} className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[26px] min-[400px]:h-[30px]' : 'h-[26px] min-[400px]:h-[34px] sm:h-[38px]')} />
-      <span className="leading-none">
-        <span className={cn('block font-display font-semibold italic tracking-tight', compact ? 'text-[20px] min-[400px]:text-[23px]' : 'text-[20px] min-[400px]:text-[24px] sm:text-[27px]', light ? 'text-paper' : 'text-ink')}>{t.common.brand}</span>
-        {!compact && (
-          <span className={cn('mt-0.5 block whitespace-nowrap max-[400px]:hidden text-[8.5px] font-semibold uppercase tracking-[0.2em] sm:text-[9.5px]', light ? 'text-paper/60' : 'text-ink-soft')}>
-            {t.common.tagline}
-          </span>
+      <BrandMark light={light} pulse={pulse} className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[22px] min-[360px]:h-[26px] min-[400px]:h-[32px]' : 'h-[22px] min-[360px]:h-[28px] min-[400px]:h-[36px] sm:h-[42px]')} />
+      {/* только название, без подписи: крупнее и чище */}
+      <span
+        className={cn(
+          'whitespace-nowrap font-display font-semibold italic leading-none tracking-tight transition-[font-size] duration-500',
+          compact ? 'text-[19px] min-[360px]:text-[22px] min-[400px]:text-[26px] sm:text-[30px]' : 'text-[19px] min-[360px]:text-[22px] min-[400px]:text-[29px] sm:text-[36px]',
+          light ? 'text-paper' : 'text-ink',
         )}
+      >
+        {t.common.brand}
       </span>
     </Link>
   )
@@ -325,8 +327,8 @@ function CatalogPanel({ onPick }: { onPick: () => void }) {
           {categories.map((c, i) => (
             <motion.div key={c.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 * i, duration: 0.4, ease }}>
               <Link to="/#catalog" onClick={onPick} className="group block">
-                <span className="block aspect-[4/5] overflow-hidden rounded-t-full rounded-b-2xl bg-cream">
-                  <img src={c.image} alt="" className="size-full object-cover transition duration-500 group-hover:scale-110" />
+                <span className="block aspect-square overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_rgb(36_20_24/0.06)]">
+                  <img src={c.image} alt="" className="size-full object-contain transition duration-500 group-hover:scale-105" />
                 </span>
                 <span className="mt-2 block text-center text-[13px] font-medium group-hover:text-wine">{t.categories[c.id]}</span>
               </Link>
@@ -494,11 +496,11 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
               </motion.div>
             ))}
           </nav>
-          {/* «Клумба»: категории вырастают из земли, без горизонтальной прокрутки */}
+          {/* Категории плитками 4×2, без горизонтальной прокрутки */}
           <div className="mt-7 px-5">
             <p className="eyebrow !text-paper/45">{t.header.showcase}</p>
             {[categories.slice(0, 4), categories.slice(4, 8)].map((row, r) => (
-              <div key={r} className="@container relative mt-4 grid grid-cols-4 gap-2.5">
+              <div key={r} className="relative mt-4 grid grid-cols-4 gap-2.5">
                 {row.map((c, k) => {
                   const i = r * 4 + k
                   return (
@@ -509,8 +511,8 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                         animate={{ scaleY: 1, scaleX: 1, opacity: 1 }}
                         transition={{ delay: 0.55 + i * 0.06, type: 'spring', stiffness: 260, damping: 18 }}
                       >
-                        <span className="block aspect-[4/5] overflow-hidden rounded-t-full rounded-b-md bg-paper ring-1 ring-paper/10 transition group-active:scale-95">
-                          <img src={c.image} alt="" className="size-full object-cover" />
+                        <span className="block aspect-square overflow-hidden rounded-[14px] bg-white transition group-active:scale-95">
+                          <img src={c.image} alt="" className="size-full object-contain" />
                         </span>
                       </motion.span>
                       <motion.span
@@ -524,18 +526,6 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                     </Link>
                   )
                 })}
-                {/* линия земли: ровно под основанием арок (ширина колонки × 5/4) */}
-                <motion.span
-                  aria-hidden
-                  className="pointer-events-none absolute -inset-x-2 z-20 h-px origin-left"
-                  style={{
-                    top: 'calc((100cqw - 1.875rem) / 4 * 1.25)',
-                    background: 'linear-gradient(90deg, transparent, rgb(201 164 106 / .7) 12%, rgb(201 164 106 / .7) 88%, transparent)',
-                  }}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ delay: 0.45 + r * 0.1, duration: 0.6, ease }}
-                />
               </div>
             ))}
           </div>

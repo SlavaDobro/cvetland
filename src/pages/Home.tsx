@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Camera, CheckCheck, ChevronLeft, ChevronRight, Clock, Gift, Moon, Sparkles, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Camera, ChevronLeft, ChevronRight, Clock, Gift, Moon, Sparkles, X } from 'lucide-react'
 import { budgets, categories, contacts, getProduct, products, recipients, reviewPhotos, type CategoryId } from '../data/catalog'
 import { ProductCard } from '../components/ProductCard'
 import { FlowerLanguage } from '../components/FlowerLanguage'
 import { LineFlower, TelegramIcon, WhatsAppIcon } from '../components/Icons'
-import { addMinutes, asset, cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
+import { asset, cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
 import { useI18n } from '../i18n'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -37,7 +37,6 @@ function Hero({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder) =>
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y1 = useTransform(scrollYProgress, [0, 1], [0, -80])
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, 60])
 
   const matches = filterProducts(finder, 'all').length
 
@@ -105,43 +104,12 @@ function Hero({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder) =>
           </motion.div>
         </div>
 
-        {/* Коллаж */}
-        <div className="relative mx-auto h-[460px] w-full max-w-[520px] sm:h-[560px] lg:col-span-5 lg:h-[640px]">
-          <motion.div style={{ y: y1 }} className="absolute right-0 top-0 h-[86%] w-[74%]">
+        {/* Одно фото без лишних элементов вокруг */}
+        <div className="relative mx-auto h-[420px] w-full max-w-[440px] sm:h-[540px] lg:col-span-5 lg:h-[620px]">
+          <motion.div style={{ y: y1 }} className="absolute inset-0">
             <motion.div initial={{ clipPath: 'inset(100% 0 0 0 round 999px 999px 32px 32px)' }} animate={{ clipPath: 'inset(0% 0 0 0 round 999px 999px 32px 32px)' }} transition={{ duration: 1.2, ease }} className="size-full overflow-hidden rounded-t-full rounded-b-[32px] bg-sand">
               <img src={asset('img/p/buket-iz-5-aromatnyh-pion.jpg')} alt={h.tagPeonies} className="size-full object-cover object-[50%_30%]" />
             </motion.div>
-            <Link to="/product/buket-iz-5-aromatnyh-pion" className="absolute -left-8 top-[38%] z-10 flex items-center gap-3 rounded-2xl bg-paper/95 py-2.5 pl-2.5 pr-4 shadow-xl backdrop-blur transition hover:-translate-y-0.5">
-              <img src={asset('img/p/buket-iz-5-aromatnyh-pion.jpg')} alt="" className="size-11 rounded-xl object-cover" />
-              <span>
-                <span className="block text-[12px] text-ink-soft">{h.tagPeonies}</span>
-                <span className="block font-bold">29 900 ₸ <s className="text-xs font-normal text-ink-soft">49 000</s></span>
-              </span>
-            </Link>
-          </motion.div>
-
-          <motion.div style={{ y: y2 }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6, duration: 0.8, ease }} className="absolute bottom-2 left-0 size-[46%] overflow-hidden rounded-full border-[6px] border-cream bg-sand shadow-2xl">
-            <img src={asset('img/p/klubnika-v-shokolade-n66.jpg')} alt={t.categories.strawberry} className="size-full object-cover" />
-          </motion.div>
-
-          {/* Вращающийся бейдж 24/7 */}
-          <div className="absolute left-[4%] top-[6%] grid size-28 place-items-center sm:size-32">
-            <svg viewBox="0 0 100 100" className="absolute inset-0 animate-spin-slow text-wine">
-              <defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-              <text fontSize="9.5" fontWeight="600" fill="currentColor">
-                <textPath href="#circ" textLength="236" lengthAdjust="spacing">{h.badge}</textPath>
-              </text>
-            </svg>
-            <span className="font-display text-3xl font-semibold italic text-wine">24/7</span>
-          </div>
-
-          {/* Карточка «фото перед отправкой» */}
-          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1, duration: 0.7, ease }} className="absolute -right-1 bottom-[22%] w-[210px] rotate-[3deg] rounded-2xl bg-ink p-3.5 text-paper shadow-2xl sm:right-[-12px]">
-            <div className="flex items-center gap-2 text-[11px] text-paper/60">
-              <span className="grid size-5 place-items-center rounded-full bg-wa"><WhatsAppIcon className="size-3" /></span> {t.common.brand} · {fmtTime(addMinutes(now, -2))}
-            </div>
-            <p className="mt-2 text-[13px] leading-snug">{h.chatReady}</p>
-            <div className="mt-2 flex items-center justify-end gap-1 text-[11px] text-sage"><CheckCheck className="size-3.5" /> {h.read}</div>
           </motion.div>
         </div>
       </div>
@@ -215,11 +183,12 @@ function Categories() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.05, duration: 0.6, ease }}
-            className="group w-[38vw] max-w-[190px] shrink-0 snap-start sm:w-[190px]"
+            className="group w-[40vw] max-w-[200px] shrink-0 snap-start sm:w-[200px]"
           >
-            <div className="relative aspect-[3/4] overflow-hidden rounded-t-full rounded-b-[24px] bg-paper ring-1 ring-ink/5">
-              <img src={c.image} alt="" loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-110" />
-              <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/25 to-transparent opacity-0 transition group-hover:opacity-100" />
+            <div className="rounded-[24px] border border-transparent bg-white p-2 shadow-[0_0_0_1px_rgb(36_20_24/0.05),0_10px_24px_-14px_rgb(46_11_20/0.18)] transition-[transform,box-shadow] duration-300 group-hover:-translate-y-0.5">
+              <div className="aspect-square overflow-hidden rounded-[16px] bg-white">
+                <img src={c.image} alt="" loading="lazy" className="size-full object-contain transition duration-700 group-hover:scale-105" />
+              </div>
             </div>
             <p className="mt-3 flex items-center justify-between font-medium">
               {t.categories[c.id]}
@@ -287,7 +256,7 @@ function Catalog({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder)
               <p className="mt-2 text-ink-soft">{t.home.nothingText}</p>
             </div>
           ) : (
-            <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-12">
+            <div className="mt-10 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
               {list.slice(0, limit).map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
             </div>
           )}
@@ -362,7 +331,7 @@ function Reviews() {
             <div className="aspect-[3/4] overflow-hidden bg-sand">
               <img src={src} alt={`${t.home.review} ${i + 1}`} loading="lazy" className="size-full object-cover" />
             </div>
-            <figcaption className="mt-3 text-center font-hand text-[22px] leading-tight text-wine">{captions[i % captions.length]}</figcaption>
+            <figcaption className="mt-3 text-center font-display text-[20px] italic leading-tight text-wine">{captions[i % captions.length]}</figcaption>
           </motion.figure>
         ))}
       </div>
