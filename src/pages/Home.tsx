@@ -6,7 +6,7 @@ import { budgets, categories, contacts, getProduct, products, recipients, review
 import { ProductCard } from '../components/ProductCard'
 import { FlowerLanguage } from '../components/FlowerLanguage'
 import { LineFlower, TelegramIcon, WhatsAppIcon } from '../components/Icons'
-import { asset, cn, eta, fmtTime, tenge, useNow } from '../lib/utils'
+import { asset, cn, tenge } from '../lib/utils'
 import { useI18n } from '../i18n'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -33,7 +33,6 @@ export default function Home() {
 function Hero({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder) => void }) {
   const { t, lang } = useI18n()
   const h = t.home
-  const now = useNow()
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y1 = useTransform(scrollYProgress, [0, 1], [0, -80])
@@ -62,8 +61,7 @@ function Hero({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder) =>
             </motion.span>
           </h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-soft">
-            {h.lead.a}<b className="font-semibold text-ink">{fmtTime(now)}</b>{h.lead.b}
-            <b className="font-semibold text-wine">{fmtTime(eta(now))}</b>{h.lead.c}
+            <b className="font-semibold text-ink">{h.lead.q}</b>{h.lead.rest}
           </motion.p>
 
           {/* Подбор за 10 секунд */}
