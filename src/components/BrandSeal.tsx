@@ -1,7 +1,7 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { cn } from '../lib/utils'
 import { BRAND, MarkShapes } from './BrandMark'
-import { SEAL_DOTS, SEAL_RING } from './brand-art'
+import { SEAL_RING } from './brand-art'
 
 /**
  * Круглая печать из нового логотипа: «Cvetland · Cvetland ·» по кругу, сердце в центре.
@@ -25,7 +25,6 @@ export function BrandSeal({ className, light = false }: { className?: string; li
     >
       <motion.svg viewBox="-70 -70 140 140" className="absolute inset-0 size-full" style={{ rotate }}>
         <path d={SEAL_RING} fillRule="evenodd" fill={light ? 'currentColor' : BRAND.red} />
-        <path d={SEAL_DOTS} fill={light ? 'currentColor' : BRAND.red} />
       </motion.svg>
       <svg viewBox="-70 -70 140 140" className="cl-mark cl-mark-static absolute inset-0 size-full overflow-visible">
         {/* сердце в печати чуть ниже по высоте, как в оригинале */}

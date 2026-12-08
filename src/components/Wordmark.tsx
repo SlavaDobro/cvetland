@@ -11,10 +11,10 @@ import { BRAND } from './BrandMark'
 export function Wordmark({ className, light = false, animate = true }: { className?: string; light?: boolean; animate?: boolean }) {
   const clip = `cl-soil-${useId().replace(/:/g, '')}`
   return (
-    <svg viewBox="-0.5 -0.5 273.2 42" className={cn('cl-word overflow-visible', !animate && 'cl-word-static', className)} aria-hidden>
+    <svg viewBox="-0.5 -0.5 273.2 42.5" className={cn('cl-word overflow-visible', !animate && 'cl-word-static', className)} aria-hidden>
       {/* «почва»: всё, что ниже линии букв, обрезается, поэтому буквы именно прорастают из строки */}
       <defs>
-        <clipPath id={clip}><rect x="-5" y="-20" width="285" height="61.3" /></clipPath>
+        <clipPath id={clip}><rect x="-5" y="-20" width="285" height="61.7" /></clipPath>
       </defs>
       <g clipPath={`url(#${clip})`}>
         {WORDMARK_LETTERS.map((d, i) => (
