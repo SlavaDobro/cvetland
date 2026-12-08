@@ -92,16 +92,52 @@ export function OrderRibbon() {
               </ul>
             </motion.div>
 
-            {/* как работаем: это последовательность, поэтому шаги пронумерованы */}
+            {/* как работаем: шаги растут на стебле, листок за листком; последний шаг (доставка) распускается цветком */}
             <motion.div {...fade(2)} className={col}>
               <h3 className="font-display text-[30px] italic leading-none">{r.how.title}</h3>
-              <ol className="mt-4 space-y-2.5">
-                {r.how.steps.map((s, i) => (
-                  <li key={s} className="flex gap-3 text-[14.5px] leading-snug">
-                    <span aria-hidden className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-gold text-[11px] font-semibold text-wine-deep">{i + 1}</span>
-                    {s}
-                  </li>
-                ))}
+              <ol className="relative mt-4 space-y-2.5">
+                {r.how.steps.map((s, i, all) => {
+                  const bloom = i === all.length - 1
+                  return (
+                    <li key={s} className="relative pl-7 text-[14.5px] leading-snug">
+                      {/* отрезок стебля до следующего шага (10px — зазор space-y-2.5) */}
+                      {!bloom && (
+                        <motion.span
+                          aria-hidden
+                          className="absolute left-[7.5px] top-[10px] h-[calc(100%+10px)] w-px origin-top bg-gold/60"
+                          initial={reduce ? false : { scaleY: 0 }}
+                          animate={seen ? { scaleY: 1 } : undefined}
+                          transition={{ delay: 1.05 + i * 0.2, duration: 0.3, ease: 'linear' }}
+                        />
+                      )}
+                      <motion.svg
+                        aria-hidden
+                        viewBox="0 0 16 16"
+                        className={bloom ? 'absolute -left-[0.5px] top-[1px] size-4 text-gold' : 'absolute top-[2px] size-3.5 text-gold ' + (i % 2 ? '-left-[4.5px]' : 'left-[6.5px]')}
+                        style={{ transformOrigin: bloom ? '50% 50%' : i % 2 ? '90% 90%' : '10% 90%' }}
+                        initial={reduce ? false : { scale: 0, rotate: bloom ? -90 : i % 2 ? 30 : -30 }}
+                        animate={seen ? { scale: 1, rotate: 0 } : undefined}
+                        transition={{ delay: 1.05 + i * 0.2, type: 'spring', stiffness: 320, damping: 16 }}
+                      >
+                        {bloom ? (
+                          <>
+                            {[0, 72, 144, 216, 288].map((a) => (
+                              <circle key={a} cx={8 + 4.3 * Math.sin((a * Math.PI) / 180)} cy={8 - 4.3 * Math.cos((a * Math.PI) / 180)} r="3.3" fill="currentColor" />
+                            ))}
+                            <circle cx="8" cy="8" r="2.2" className="fill-wine" />
+                          </>
+                        ) : (
+                          <>
+                            {/* листья растут поочерёдно вправо и влево от стебля */}
+                            <path d={i % 2 ? 'M14.5 14.5C14.5 7 9.5 1.5 1.5 1.5C1.5 9 7 14.5 14.5 14.5Z' : 'M1.5 14.5C1.5 7 6.5 1.5 14.5 1.5C14.5 9 9 14.5 1.5 14.5Z'} fill="currentColor" />
+                            <path d={i % 2 ? 'M14.5 14.5L6 6' : 'M1.5 14.5L10 6'} className="stroke-wine" strokeWidth="1" strokeLinecap="round" />
+                          </>
+                        )}
+                      </motion.svg>
+                      {s}
+                    </li>
+                  )
+                })}
               </ol>
             </motion.div>
 
