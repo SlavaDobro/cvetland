@@ -1,10 +1,12 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Camera, ChevronLeft, ChevronRight, Clock, Gift, Moon, Sparkles, X } from 'lucide-react'
 import { budgets, categories, contacts, getProduct, products, recipients, reviewPhotos, type CategoryId } from '../data/catalog'
 import { ProductCard } from '../components/ProductCard'
 import { FlowerLanguage } from '../components/FlowerLanguage'
+import { CategoryShelf } from '../components/CategoryShelf'
+import { OrderRibbon } from '../components/OrderRibbon'
 import { LineFlower, TelegramIcon, WhatsAppIcon } from '../components/Icons'
 import { asset, cn, tenge } from '../lib/utils'
 import { useI18n } from '../i18n'
@@ -19,11 +21,12 @@ export default function Home() {
     <>
       <Hero finder={finder} setFinder={setFinder} />
       <Marquee />
-      <Categories />
+      <CategoryShelf />
       <Catalog finder={finder} setFinder={setFinder} />
       <FlowerLanguage />
       <ComboBanner />
       <Reviews />
+      <OrderRibbon />
       <FloristCta />
     </>
   )
@@ -155,50 +158,6 @@ function Marquee() {
   )
 }
 
-/* ================= КАТЕГОРИИ ================= */
-function Categories() {
-  const { t } = useI18n()
-  const scroller = useRef<HTMLDivElement>(null)
-  const scroll = (d: number) => scroller.current?.scrollBy({ left: d * 320, behavior: 'smooth' })
-  return (
-    <section className="container-x pt-20">
-      <div className="flex items-end justify-between gap-6">
-        <div>
-          <p className="eyebrow">{t.home.catEyebrow}</p>
-          <h2 className="h-display mt-3 text-5xl sm:text-6xl">{t.home.catTitle.a}<em className="text-rose">{t.home.catTitle.em}</em></h2>
-        </div>
-        <div className="hidden gap-2 sm:flex">
-          <button onClick={() => scroll(-1)} className="grid size-12 place-items-center rounded-full border border-ink/15 hover:bg-ink hover:text-paper" aria-label={t.home.back}><ChevronLeft /></button>
-          <button onClick={() => scroll(1)} className="grid size-12 place-items-center rounded-full border border-ink/15 hover:bg-ink hover:text-paper" aria-label={t.home.forward}><ChevronRight /></button>
-        </div>
-      </div>
-      <div ref={scroller} className="no-scrollbar -mx-4 mt-10 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 pt-2 sm:scroll-px-6 lg:scroll-px-10 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-10 lg:px-10">
-        {categories.map((c, i) => (
-          <motion.a
-            key={c.id}
-            href="#catalog"
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.05, duration: 0.6, ease }}
-            className="group w-[40vw] max-w-[200px] shrink-0 snap-start sm:w-[200px]"
-          >
-            <div className="rounded-[24px] border border-transparent bg-white p-2 shadow-[0_0_0_1px_rgb(36_20_24/0.05),0_10px_24px_-14px_rgb(46_11_20/0.18)] transition-[transform,box-shadow] duration-300 group-hover:-translate-y-0.5">
-              <div className="aspect-square overflow-hidden rounded-[16px] bg-white">
-                <img src={c.image} alt="" loading="lazy" className="size-full object-contain transition duration-700 group-hover:scale-105" />
-              </div>
-            </div>
-            <p className="mt-3 flex items-center justify-between font-medium">
-              {t.categories[c.id]}
-              <ArrowUpRight className="size-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
-            </p>
-          </motion.a>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 /* ================= КАТАЛОГ ================= */
 const tabs: (CategoryId | 'all' | 'sale')[] = ['all', 'rose', 'peony', 'combo', 'strawberry', 'basket', 'sale']
 
@@ -218,6 +177,12 @@ function Catalog({ finder, setFinder }: { finder: Finder; setFinder: (f: Finder)
   const { t } = useI18n()
   const [tab, setTab] = useState<string>('all')
   const [limit, setLimit] = useState(8)
+  // клик по категории на полке переключает вкладку каталога
+  useEffect(() => {
+    const on = (e: Event) => { setTab((e as CustomEvent<string>).detail); setLimit(8) }
+    window.addEventListener('cvl:tab', on)
+    return () => window.removeEventListener('cvl:tab', on)
+  }, [])
   const list = useMemo(() => filterProducts(finder, tab), [finder, tab])
   const who = recipients.find((r) => r.id === finder.who)
   const b = budgets.find((x) => x.id === finder.budget)
