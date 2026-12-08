@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { Heart, Plus, Star } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Check, Heart, Plus, Star } from 'lucide-react'
 import { discount, reviewsOf, waLink, type Product } from '../data/catalog'
 import { useCart } from '../lib/cart'
 import { useI18n } from '../i18n'
@@ -19,6 +20,17 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
   const r = reviewsOf(p) // демо-рейтинг, см. catalog.ts
   const rating = r.rating.toFixed(1).replace('.', ',')
   const fav = favs.has(p.id)
+  // после добавления в корзину значок на секунду сменяется галочкой
+  const [added, setAdded] = useState(false)
+  useEffect(() => {
+    if (!added) return
+    const id = setTimeout(() => setAdded(false), 1400)
+    return () => clearTimeout(id)
+  }, [added])
+  const addToCart = () => {
+    add(p)
+    setAdded(true)
+  }
   // флористу сразу видно, какой букет: название, цена и ссылка на карточку
   const url = new URL(`product/${p.id}`, location.origin + import.meta.env.BASE_URL).href
   const wa = waLink(`${t.common.greet}: ${title(p)} (${tenge(p.price)})
@@ -39,7 +51,7 @@ ${url}`)
             src={p.image}
             alt={title(p)}
             loading="lazy"
-            className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]"
+            className="size-full object-cover"
           />
         </div>
         {/* тонкая обводка фото */}
@@ -52,12 +64,35 @@ ${url}`)
 
       </Link>
 
-      {/* быстрая покупка: соседка ссылки (не вложена в неё); видна при наведении и при фокусе с клавиатуры */}
+      {/* быстрая покупка мышью: соседка ссылки (не вложена в неё); видна при наведении и при фокусе с клавиатуры */}
       <button
-        onClick={() => add(p)}
-        className="absolute inset-x-2 bottom-2 hidden translate-y-2 items-center justify-center gap-2 rounded-[12px] bg-ink/90 py-2.5 text-sm font-semibold text-paper opacity-0 backdrop-blur transition-all duration-300 hover:bg-wine focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 md:flex"
+        onClick={addToCart}
+        className="absolute inset-x-2 bottom-2 hidden translate-y-2 items-center justify-center gap-2 rounded-[12px] bg-ink/90 py-2.5 text-sm font-semibold text-paper opacity-0 backdrop-blur transition-all duration-300 hover:bg-wine focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:flex"
       >
-        <Plus className="size-4" /> {t.common.addToCart}
+        {added ? <Check className="size-4" /> : <Plus className="size-4" />} {t.common.addToCart}
+      </button>
+
+      {/* быстрая покупка на сенсорных экранах: наведения там нет, поэтому круглая кнопка видна всегда */}
+      <button
+        onClick={addToCart}
+        aria-label={t.common.addToCart}
+        className={cn(
+          'absolute bottom-2 right-2 grid size-11 place-items-center rounded-full text-paper shadow-[0_4px_14px_-4px_rgb(46_11_20/0.5)] transition-[background-color,transform] duration-200 active:scale-90 [@media(hover:hover)]:hidden',
+          added ? 'bg-sage-ink' : 'bg-wine',
+        )}
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={added ? 'ok' : 'add'}
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.4, opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="grid place-items-center"
+          >
+            {added ? <Check className="size-5" strokeWidth={2.5} /> : <Plus className="size-5" strokeWidth={2.25} />}
+          </motion.span>
+        </AnimatePresence>
       </button>
       </div>
 
