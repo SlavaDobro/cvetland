@@ -78,7 +78,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/*  Знак Cvetland: сборка сердца, сердцебиение, раскрытие при наведении */
+/*  Логотип Cvetland: сборка сердца, сердцебиение, раскрытие, надпись  */
 /* ------------------------------------------------------------------ */
 .cl-mark .cl-p,
 .cl-mark .cl-h,
@@ -131,8 +131,33 @@
 .group:hover .cl-mark .cl-h-leaf { transform: rotate(14deg); }
 .group:hover .cl-mark .cl-h-tall { transform: rotate(-3deg); }
 
+/* В печати сердце не собирается заново и не бьётся само: только раскрывается при наведении */
+.cl-mark-static .cl-p, .cl-mark-static .cl-heart { animation: none; }
+
+/* 4. Надпись Cvetland: буквы прорастают снизу по очереди, вслед за сборкой сердца */
+.cl-word .cl-l {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cl-sprout .85s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(.5s + var(--i) * 60ms);
+}
+.cl-word-static .cl-l { animation: none; }
+@keyframes cl-sprout {
+  from { transform: translateY(40%) scaleY(.15); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+
+/* 5. Наведение: по буквам пробегает волна, как ветер по стеблям */
+.cl-word path { transform-box: fill-box; transform-origin: 50% 100%; }
+.group:hover .cl-word:not(.cl-word-static) path { animation: cl-wave .8s cubic-bezier(.45, 0, .55, 1) calc(var(--i) * 45ms); }
+@keyframes cl-wave {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-14%) rotate(-2deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cl-mark .cl-p, .cl-mark .cl-heart { animation: none !important; }
+  .cl-mark .cl-p, .cl-mark .cl-heart, .cl-word .cl-l, .cl-word path { animation: none !important; }
   .cl-mark .cl-h { transition: none; }
 }
 

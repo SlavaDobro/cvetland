@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Heart, LayoutGrid, Menu, Phone, Search, ShoppingBag, X } from 'lucide-react'
 import { InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
 import { BrandMark } from './BrandMark'
+import { Wordmark } from './Wordmark'
 import { MenuGlyph, type MenuKind } from './Glyphs'
 import { categories, contacts, discount, products, recipients } from '../data/catalog'
 import { useI18n } from '../i18n'
@@ -20,18 +21,13 @@ const ease = [0.22, 1, 0.36, 1] as const
 export function Logo({ light = false, compact = false, pulse }: { light?: boolean; compact?: boolean; pulse?: number }) {
   const { t } = useI18n()
   return (
-    <Link to="/" className="group flex items-center gap-1.5 min-[400px]:gap-2.5" aria-label={t.common.toHome}>
-      <BrandMark light={light} pulse={pulse} className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[20px] min-[360px]:h-[26px] min-[400px]:h-[32px]' : 'h-[20px] min-[360px]:h-[28px] min-[400px]:h-[36px] sm:h-[42px]')} />
-      {/* только название, без подписи: крупнее и чище */}
-      <span
-        className={cn(
-          'whitespace-nowrap font-display font-semibold italic leading-none tracking-tight transition-[font-size] duration-500',
-          compact ? 'text-[17px] min-[360px]:text-[22px] min-[400px]:text-[26px] sm:text-[30px]' : 'text-[17px] min-[360px]:text-[22px] min-[400px]:text-[29px] sm:text-[36px]',
-          light ? 'text-paper' : 'text-ink',
-        )}
-      >
-        {t.common.brand}
-      </span>
+    <Link to="/" className={cn('group flex items-center gap-1.5 min-[400px]:gap-2.5', light ? 'text-paper' : 'text-ink')} aria-label={t.common.toHome}>
+      <BrandMark light={light} pulse={pulse} className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[20px] min-[360px]:h-[26px] min-[400px]:h-[30px] sm:h-[34px]' : 'h-[20px] min-[360px]:h-[28px] min-[400px]:h-[34px] sm:h-[40px]')} />
+      {/* надпись из нового логотипа: буквы прорастают по очереди, при наведении по ним идёт волна */}
+      <Wordmark
+        light={light}
+        className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[12px] min-[360px]:h-[15px] min-[400px]:h-[17px] sm:h-[19px]' : 'h-[12px] min-[360px]:h-[15px] min-[400px]:h-[18px] sm:h-[22px]')}
+      />
     </Link>
   )
 }

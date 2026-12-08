@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '../lib/utils'
 
 /**
  * Знак Cvetland — сердце из лепестков розы.
- * Перерисован в вектор с их PNG-логотипа (cvetland.kz), разбит на отдельные лепестки,
+ * Перерисован в вектор с логотипа заказчика (форма знака после ребрендинга не изменилась), разбит на лепестки,
  * чтобы каждый мог анимироваться. Анимации — в index.css (.cl-mark …).
  */
 
@@ -15,19 +15,32 @@ const PATHS = {
   leaf: 'M 55.6 48.5 C 55.4 48.7, 55.6 49, 56.5 50.2 C 60.1 55, 61.6 58.6, 61.6 62.6 C 61.6 66.3, 62 66.2, 68.7 61.7 C 73 58.9, 78.6 54.8, 78.8 54.3 C 79.5 53.2, 78.5 52.6, 76.5 52.9 C 70.7 53.9, 64.8 52.9, 59 50 C 57.2 49.1, 56.4 48.7, 56.2 48.5 C 56.1 48.4, 55.7 48.4, 55.6 48.5',
 }
 
-/* Фирменные цвета (из их логотипа) + светлая версия для тёмного фона */
+/* Новый логотип одноцветный: знак, надпись и печать в фирменном красном.
+ * На тёмном фоне всё рисуется цветом текста (currentColor). */
+export const BRAND = { red: '#9d1d21' } as const
 const PALETTE = {
-  brand: { pink: ['#f19ba1', '#e57c83', '#d8666e'], red: ['#bb4541', '#9f3436', '#842a2d'], green: ['#7f8c57', '#697348', '#565f3a'] },
-  light: { pink: ['#f8c3c6', '#f0a2a8', '#e88b92'], red: ['#ec7b7d', '#dc5e62', '#c84a50'], green: ['#b9c48d', '#a1ae72', '#8b985d'] },
+  brand: { pink: BRAND.red, red: BRAND.red, green: BRAND.red },
+  light: { pink: 'currentColor', red: 'currentColor', green: 'currentColor' },
 }
 
-export function BrandMark({ className, light = false, pulse }: { className?: string; light?: boolean; pulse?: number }) {
-  const uid = useId().replace(/:/g, '')
+/** Лепестки знака без обёртки: для шапки, подвала и круглой печати */
+export function MarkShapes({ light = false }: { light?: boolean }) {
   const pal = light ? PALETTE.light : PALETTE.brand
+  return (
+    <g className="cl-heart">
+      <g className="cl-h cl-h-pink"><path className="cl-p cl-pink" d={PATHS.pink} fill={pal.pink} /></g>
+      <g className="cl-h cl-h-tall"><path className="cl-p cl-tall" d={PATHS.tall} fill={pal.red} /></g>
+      <g className="cl-h cl-h-top"><path className="cl-p cl-top" d={PATHS.top} fill={pal.red} /></g>
+      <g className="cl-h cl-h-mid"><path className="cl-p cl-mid" d={PATHS.mid} fill={pal.red} /></g>
+      <g className="cl-h cl-h-leaf"><path className="cl-p cl-leaf" d={PATHS.leaf} fill={pal.green} /></g>
+    </g>
+  )
+}
+
+/** «Тук-тук» при изменении pulse (например, при добавлении в корзину) */
+export function useBeat(pulse?: number) {
   const [beat, setBeat] = useState(false)
   const first = useRef(true)
-
-  // «тук-тук» при изменении pulse (например, при добавлении в корзину)
   useEffect(() => {
     if (first.current) { first.current = false; return }
     setBeat(false)
@@ -35,29 +48,14 @@ export function BrandMark({ className, light = false, pulse }: { className?: str
     const t = setTimeout(() => setBeat(false), 900)
     return () => { cancelAnimationFrame(a); clearTimeout(t) }
   }, [pulse])
+  return beat
+}
 
-  const grad = (name: keyof typeof pal) => (
-    <linearGradient id={`${uid}-${name}`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stopColor={pal[name][0]} />
-      <stop offset=".55" stopColor={pal[name][1]} />
-      <stop offset="1" stopColor={pal[name][2]} />
-    </linearGradient>
-  )
-
+export function BrandMark({ className, light = false, pulse }: { className?: string; light?: boolean; pulse?: number }) {
+  const beat = useBeat(pulse)
   return (
-    <svg viewBox="-3 -3 106 78" className={cn('cl-mark overflow-visible', beat && 'cl-beat-now', className)} role="img" aria-label="Cvetland">
-      <defs>
-        {grad('pink')}
-        {grad('red')}
-        {grad('green')}
-      </defs>
-      <g className="cl-heart">
-        <g className="cl-h cl-h-pink"><path className="cl-p cl-pink" d={PATHS.pink} fill={`url(#${uid}-pink)`} /></g>
-        <g className="cl-h cl-h-tall"><path className="cl-p cl-tall" d={PATHS.tall} fill={`url(#${uid}-red)`} /></g>
-        <g className="cl-h cl-h-top"><path className="cl-p cl-top" d={PATHS.top} fill={`url(#${uid}-red)`} /></g>
-        <g className="cl-h cl-h-mid"><path className="cl-p cl-mid" d={PATHS.mid} fill={`url(#${uid}-red)`} /></g>
-        <g className="cl-h cl-h-leaf"><path className="cl-p cl-leaf" d={PATHS.leaf} fill={`url(#${uid}-green)`} /></g>
-      </g>
+    <svg viewBox="-3 -3 106 78" className={cn('cl-mark overflow-visible', beat && 'cl-beat-now', className)} aria-hidden>
+      <MarkShapes light={light} />
     </svg>
   )
 }

@@ -2,6 +2,8 @@ import { MapPin, Phone } from 'lucide-react'
 import { contacts } from '../data/catalog'
 import { InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
 import { Logo } from './Header'
+import { Wordmark } from './Wordmark'
+import { BrandSeal } from './BrandSeal'
 import { useI18n } from '../i18n'
 
 export function Footer() {
@@ -47,8 +49,10 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="container-x select-none">
-        <p className="h-display -mb-[0.18em] whitespace-nowrap text-center text-[19vw] italic leading-none text-paper/[0.06] lg:text-[15.5vw] 2xl:text-[230px]">{t.common.brand}</p>
+      {/* надпись во всю ширину и печать, которая катится вместе с прокруткой */}
+      <div className="container-x relative select-none pb-6 pt-4 sm:pb-8">
+        <Wordmark light animate={false} className="h-auto w-full text-paper/[0.07]" />
+        <BrandSeal light className="absolute -top-10 right-4 w-[104px] text-paper/85 sm:-top-14 sm:right-8 sm:w-[150px] lg:right-12 lg:w-[180px]" />
       </div>
       <div className="border-t border-paper/10">
         <div className="container-x flex flex-col justify-between gap-2 py-5 text-xs text-paper/45 sm:flex-row">

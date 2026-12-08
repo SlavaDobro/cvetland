@@ -6,11 +6,11 @@
 type Details = { lead: string; bullets: string[]; composition: (n: number) => string[] }
 
 const ru = {
-  meta: { title: 'Цветландия — доставка цветов в Астане 24/7', lang: 'ru', locale: 'ru-RU' },
+  meta: { title: 'Cvetland — доставка цветов в Астане 24/7', lang: 'ru', locale: 'ru-RU' },
   common: {
-    brand: 'Цветландия',
+    brand: 'Cvetland',
     tagline: 'цветы · Астана · 24/7',
-    toHome: 'Цветландия — на главную',
+    toHome: 'Cvetland — на главную',
     close: 'Закрыть',
     less: 'Меньше',
     more: 'Больше',
@@ -133,7 +133,7 @@ const ru = {
     reviewsEyebrow: 'Фото с доставок',
     reviewsTitle: { a: 'Счастливые ', em: 'обладатели' },
     moreIg: 'Ещё фото в Instagram',
-    captions: ['Вручено ♥', 'Астана, 2026', 'С любовью, Цветландия'],
+    captions: ['Вручено ♥', 'Астана, 2026', 'С любовью, Cvetland'],
     review: 'Отзыв',
     floristEyebrow: 'Бесплатная помощь флориста',
     floristTitle: { a: 'Не знаете, ', em: 'что выбрать?' },
@@ -239,11 +239,11 @@ const ru = {
 export type Dict = typeof ru
 
 const kk: Dict = {
-  meta: { title: 'Цветландия — Астанада гүл жеткізу 24/7', lang: 'kk', locale: 'kk-KZ' },
+  meta: { title: 'Cvetland — Астанада гүл жеткізу 24/7', lang: 'kk', locale: 'kk-KZ' },
   common: {
-    brand: 'Цветландия',
+    brand: 'Cvetland',
     tagline: 'гүлдер · Астана · 24/7',
-    toHome: 'Цветландия — басты бетке',
+    toHome: 'Cvetland — басты бетке',
     close: 'Жабу',
     less: 'Азайту',
     more: 'Көбейту',
@@ -366,7 +366,7 @@ const kk: Dict = {
     reviewsEyebrow: 'Жеткізулерден суреттер',
     reviewsTitle: { a: 'Бақытты ', em: 'иелері' },
     moreIg: 'Басқа суреттер Instagram-да',
-    captions: ['Тапсырылды ♥', 'Астана, 2026', 'Махаббатпен, Цветландия'],
+    captions: ['Тапсырылды ♥', 'Астана, 2026', 'Махаббатпен, Cvetland'],
     review: 'Пікір',
     floristEyebrow: 'Флористтің тегін көмегі',
     floristTitle: { a: 'Не таңдарыңызды ', em: 'білмейсіз бе?' },
