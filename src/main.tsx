@@ -8,6 +8,7 @@ import { LangProvider } from './i18n'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { CartDrawer, Toast } from './components/CartDrawer'
+import { FavoritesDrawer } from './components/FavoritesDrawer'
 import Home from './pages/Home'
 import ProductPage from './pages/Product'
 
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')!).render(
         </main>
         <Footer />
         <CartDrawer />
+        <FavoritesDrawer />
         <Toast />
       </CartProvider>
       </LangProvider>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Heart, LayoutGrid, Menu, Phone, Search, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Heart, LayoutGrid, Menu, Phone, Search, ShoppingBag, X } from 'lucide-react'
 import { InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons'
 import { BrandMark } from './BrandMark'
 import { MenuGlyph, type MenuKind } from './Glyphs'
@@ -21,12 +21,12 @@ export function Logo({ light = false, compact = false, pulse }: { light?: boolea
   const { t } = useI18n()
   return (
     <Link to="/" className="group flex items-center gap-1.5 min-[400px]:gap-2.5" aria-label={t.common.toHome}>
-      <BrandMark light={light} pulse={pulse} className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[22px] min-[360px]:h-[26px] min-[400px]:h-[32px]' : 'h-[22px] min-[360px]:h-[28px] min-[400px]:h-[36px] sm:h-[42px]')} />
+      <BrandMark light={light} pulse={pulse} className={cn('w-auto shrink-0 transition-[height] duration-500', compact ? 'h-[20px] min-[360px]:h-[26px] min-[400px]:h-[32px]' : 'h-[20px] min-[360px]:h-[28px] min-[400px]:h-[36px] sm:h-[42px]')} />
       {/* только название, без подписи: крупнее и чище */}
       <span
         className={cn(
           'whitespace-nowrap font-display font-semibold italic leading-none tracking-tight transition-[font-size] duration-500',
-          compact ? 'text-[19px] min-[360px]:text-[22px] min-[400px]:text-[26px] sm:text-[30px]' : 'text-[19px] min-[360px]:text-[22px] min-[400px]:text-[29px] sm:text-[36px]',
+          compact ? 'text-[17px] min-[360px]:text-[22px] min-[400px]:text-[26px] sm:text-[30px]' : 'text-[17px] min-[360px]:text-[22px] min-[400px]:text-[29px] sm:text-[36px]',
           light ? 'text-paper' : 'text-ink',
         )}
       >
@@ -159,7 +159,7 @@ const QUICK_HREFS = ['/#catalog', '/#catalog', '/#catalog', '/#combo']
 type Panel = 'catalog' | 'search' | null
 
 export function Header() {
-  const { count, setOpen, favs } = useCart()
+  const { count, setOpen, favs, setFavOpen } = useCart()
   const { t } = useI18n()
   const location = useLocation()
   const [scrolled, setScrolled] = useState(false)
@@ -212,7 +212,7 @@ export function Header() {
             >
               {/* слева */}
               <div className="flex items-center gap-1">
-                <button onClick={() => setMenu(true)} className="grid size-11 place-items-center rounded-full hover:bg-sand xl:hidden" aria-label={t.header.menu}>
+                <button onClick={() => setMenu(true)} className="grid size-10 place-items-center rounded-full hover:bg-sand min-[400px]:size-11 xl:hidden" aria-label={t.header.menu}>
                   <Menu className="size-[22px]" />
                 </button>
                 <div onMouseEnter={hoverOpen} onMouseLeave={hoverClose} className="hidden lg:block">
@@ -241,7 +241,7 @@ export function Header() {
               </div>
 
               {/* справа */}
-              <div className="flex items-center justify-end gap-1">
+              <div className="flex items-center justify-end min-[360px]:gap-1">
                 <button
                   onClick={() => setPanel(panel === 'search' ? null : 'search')}
                   className="hidden h-11 items-center gap-2 rounded-full pl-3.5 pr-2 text-sm text-ink-soft ring-1 ring-ink/10 transition hover:ring-ink/30 xl:flex"
@@ -249,23 +249,29 @@ export function Header() {
                   <Search className="size-4" /> {t.header.findBouquet}
                   <kbd className="rounded-full bg-sand px-2 py-0.5 font-sans text-[11px] font-semibold text-ink/60">/</kbd>
                 </button>
-                <button onClick={() => setPanel(panel === 'search' ? null : 'search')} className="grid size-11 place-items-center rounded-full hover:bg-sand xl:hidden" aria-label={t.header.search}>
+                <button onClick={() => setPanel(panel === 'search' ? null : 'search')} className="grid size-10 place-items-center rounded-full hover:bg-sand min-[400px]:size-11 xl:hidden" aria-label={t.header.search}>
                   <Search className="size-[19px]" />
                 </button>
-                <button className="relative hidden size-11 place-items-center rounded-full hover:bg-sand sm:grid" aria-label={t.header.favorites}>
+                <button
+                  onClick={() => setFavOpen(true)}
+                  className="relative grid size-10 place-items-center rounded-full hover:bg-sand min-[400px]:size-11"
+                  aria-label={favs.size > 0 ? t.header.favAria(favs.size) : t.header.favorites}
+                >
                   <Heart className={cn('size-[19px]', favs.size > 0 && 'fill-rose text-rose')} />
-                  {favs.size > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-ink px-1 text-[9.5px] font-bold leading-4 text-paper">{favs.size}</span>}
+                  {favs.size > 0 && <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-ink px-1 text-[9.5px] font-bold leading-4 text-paper min-[400px]:right-1 min-[400px]:top-1" aria-hidden>{favs.size}</span>}
                 </button>
                 <button
                   onClick={() => setOpen(true)}
-                  className="group relative flex h-11 items-center gap-2 rounded-full bg-wine pl-3 pr-3.5 text-sm font-semibold text-paper transition hover:bg-wine-deep sm:pr-4"
+                  className="group relative ml-0.5 flex size-10 items-center justify-center gap-2 rounded-full bg-wine text-sm font-semibold text-paper transition hover:bg-wine-deep min-[400px]:size-11 sm:w-auto sm:pl-3 sm:pr-4"
                   aria-label={t.header.cartAria(count)}
                 >
-                  <VaseIcon count={count} />
+                  {/* на телефоне понятная сумка, на широких экранах фирменная ваза с подписью */}
+                  <ShoppingBag className="size-[19px] sm:hidden" strokeWidth={1.9} />
+                  <span className="hidden sm:block"><VaseIcon count={count} /></span>
                   <span className="hidden sm:inline">{count ? t.header.yourBouquet : t.header.cart}</span>
                   <AnimatePresence>
                     {count > 0 && (
-                      <motion.span key={count} initial={{ scale: 0.3, y: -6 }} animate={{ scale: 1, y: 0 }} className="grid min-w-5 place-items-center rounded-full bg-paper px-1.5 text-[11px] font-bold leading-5 text-wine">
+                      <motion.span key={count} initial={{ scale: 0.3, y: -6 }} animate={{ scale: 1, y: 0 }} className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-paper px-1.5 text-[11px] font-bold leading-5 text-wine ring-2 ring-wine sm:static sm:ring-0">
                         {count}
                       </motion.span>
                     )}

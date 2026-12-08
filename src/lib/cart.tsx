@@ -15,6 +15,8 @@ interface CartCtx {
   total: number
   open: boolean
   setOpen: (v: boolean) => void
+  favOpen: boolean
+  setFavOpen: (v: boolean) => void
   add: (product: Product, opts?: { price?: number; note?: string; qty?: number }) => void
   setQty: (key: string, qty: number) => void
   remove: (key: string) => void
@@ -41,6 +43,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => load('cl-cart', []))
   const [favs, setFavs] = useState<Set<string>>(() => new Set(load<string[]>('cl-favs', [])))
   const [open, setOpen] = useState(false)
+  const [favOpen, setFavOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => save('cl-cart', items), [items])
@@ -66,13 +69,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     items,
     count: items.reduce((s, i) => s + i.qty, 0),
     total: items.reduce((s, i) => s + i.qty * i.price, 0),
-    open, setOpen, add,
+    open, setOpen, favOpen, setFavOpen, add,
     setQty: (key, qty) => setItems((p) => (qty <= 0 ? p.filter((i) => i.key !== key) : p.map((i) => (i.key === key ? { ...i, qty } : i)))),
     remove: (key) => setItems((p) => p.filter((i) => i.key !== key)),
     favs,
     toggleFav: (id) => setFavs((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n }),
     toast,
-  }), [items, open, add, favs, toast])
+  }), [items, open, favOpen, add, favs, toast])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
