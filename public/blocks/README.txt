@@ -40,7 +40,7 @@ wp-content/themes/cvetland-2025/assets/blocks/, и подключить в funct
 Почему выбирают нас) и заменить его целиком содержимым block-tags.html.
 
 Ссылки уже ведут на существующие страницы:
-  /astana/reviews/  /category/pay-methods/  /category/how-work/  /category/why-choose-us/
+  https://cvetland.kz/astana/reviews/, /category/pay-methods/, /category/how-work/, /category/why-choose-us/
 Тексты внутри бирок можно править прямо в HTML: цитата из отзыва, список способов оплаты,
 шаги и причины.
 
