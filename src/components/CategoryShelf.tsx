@@ -95,7 +95,7 @@ function ShelfItem({ c, i, first, last }: { c: Cat; i: number; first: boolean; l
                 'size-full transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] [@media(hover:hover)]:group-hover:-translate-y-2.5',
                 canvas
                   ? 'origin-bottom -rotate-[4deg] object-contain object-bottom p-[14%] pb-0 drop-shadow-[0_10px_12px_rgb(46_11_20/0.28)] [@media(hover:hover)]:group-hover:rotate-0'
-                  : 'object-contain object-bottom mix-blend-multiply',
+                  : 'object-contain object-bottom',
               )}
             />
           </motion.div>
