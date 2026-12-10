@@ -24,6 +24,13 @@ const LIVE_SLUG: Partial<Record<CategoryId, string>> = {
   art: '%d0%b0%d1%80%d1%82-%d0%bf%d0%be%d1%80%d1%82%d1%80%d0%b5%d1%82-%d0%bd%d0%b0-%d1%85%d0%be%d0%bb%d1%81%d1%82%d0%b5/',
 }
 
+// фото обрезаны по краю предмета; приземистые вещи ставим чуть меньше букетов, чтобы ряд был ровным
+const FIT: Partial<Record<CategoryId, string>> = {
+  strawberry: 'px-[10%] pt-[20%]',
+  cake: 'px-[6%] pt-[12%]',
+  sweets: 'px-[4%] pt-[8%]',
+}
+
 const ease = [0.22, 1, 0.36, 1] as const
 type Cat = (typeof categories)[number]
 
@@ -95,7 +102,7 @@ function ShelfItem({ c, i, first, last }: { c: Cat; i: number; first: boolean; l
                 'size-full transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] [@media(hover:hover)]:group-hover:-translate-y-2.5',
                 canvas
                   ? 'origin-bottom -rotate-[4deg] object-contain object-bottom p-[14%] pb-0 drop-shadow-[0_10px_12px_rgb(46_11_20/0.28)] [@media(hover:hover)]:group-hover:rotate-0'
-                  : 'object-contain object-bottom',
+                  : cn('object-contain object-bottom', FIT[c.id]),
               )}
             />
           </motion.div>

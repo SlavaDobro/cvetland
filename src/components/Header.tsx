@@ -330,7 +330,7 @@ function CatalogPanel({ onPick }: { onPick: () => void }) {
             <motion.div key={c.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 * i, duration: 0.4, ease }}>
               <Link to="/#catalog" onClick={onPick} className="group block">
                 <span className="block aspect-square overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_rgb(36_20_24/0.06)]">
-                  <img src={c.image} alt="" className="size-full object-contain transition duration-500 group-hover:scale-105" />
+                  <img src={c.image} alt="" className="size-full object-contain p-[11%] transition duration-500 group-hover:scale-105" />
                 </span>
                 <span className="mt-2 block text-center text-[13px] font-medium group-hover:text-wine">{t.categories[c.id]}</span>
               </Link>
@@ -514,7 +514,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                         transition={{ delay: 0.55 + i * 0.06, type: 'spring', stiffness: 260, damping: 18 }}
                       >
                         <span className="block aspect-square overflow-hidden rounded-[14px] bg-white transition group-active:scale-95">
-                          <img src={c.image} alt="" className="size-full object-contain" />
+                          <img src={c.image} alt="" className="size-full object-contain p-[11%]" />
                         </span>
                       </motion.span>
                       <motion.span
