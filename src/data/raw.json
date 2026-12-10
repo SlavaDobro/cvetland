@@ -390,52 +390,52 @@
   {
    "id": "peony",
    "name": "Пионы",
-   "image": "img/c/peony-cut.webp"
+   "image": "img/c/peony-s.webp"
   },
   {
    "id": "strawberry",
    "name": "Клубника в шоколаде",
-   "image": "img/c/strawberry-cut.webp"
+   "image": "img/c/strawberry-s.webp"
   },
   {
    "id": "combo",
    "name": "Комбо",
-   "image": "img/c/combo-cut.webp"
+   "image": "img/c/combo-s.webp"
   },
   {
    "id": "rose",
    "name": "Розы",
-   "image": "img/c/rose-cut.webp"
+   "image": "img/c/rose-s.webp"
   },
   {
    "id": "basket",
    "name": "Корзины",
-   "image": "img/c/basket-cut.webp"
+   "image": "img/c/basket-s.webp"
   },
   {
    "id": "sweets",
    "name": "Сладости",
-   "image": "img/c/sweets-cut.webp"
+   "image": "img/c/sweets-s.webp"
   },
   {
    "id": "cake",
    "name": "Торты",
-   "image": "img/c/cake-cut.webp"
+   "image": "img/c/cake-s.webp"
   },
   {
    "id": "premium",
    "name": "Premium",
-   "image": "img/c/premium-cut.webp"
+   "image": "img/c/premium-s.webp"
   },
   {
    "id": "plants",
    "name": "Растения",
-   "image": "img/c/plants-cut.webp"
+   "image": "img/c/plants-s.webp"
   },
   {
    "id": "art",
    "name": "Арт-портрет",
-   "image": "img/c/art-cut.webp"
+   "image": "img/c/art-s.webp"
   }
  ],
  "reviews": [
